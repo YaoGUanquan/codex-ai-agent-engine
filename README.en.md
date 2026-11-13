@@ -11,7 +11,8 @@ Design inspiration: [AI Agent Engine](https://gitee.com/jiangqiang1996/ai-agent-
 - Version: `0.5.0`
 - Skill source: `skills/` (exactly seven; each skill is a closed resource tree and can be copied alone)
 - Install: standard [skills](https://www.npmjs.com/package/skills) CLI; **no** project/global installers, `none|core|all` implicit tiers, or MCP shell
-- Invocation: name the skill explicitly (for example `$ae-frontend` / `ae-grill`); no default full workflow or multi-agent orchestration
+- Invocation: name the skill explicitly (for example `$ae-frontend` / `ae-grill`); invocation does not mandate a full workflow or multi-agent orchestration
+- Delegation: skills can run with a single agent. Where the host supports it and in line with user instructions, the main agent may delegate independent tasks to native subagents within the current task; it owns integration and final verification. Delegation does not expand authorization.
 - Checks: `npm test`, `npm run check`, `npm run check:smoke` (all under `tools/`)
 
 ## Quick Start

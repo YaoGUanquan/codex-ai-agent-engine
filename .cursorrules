@@ -24,5 +24,6 @@
 
 - Sole skill source: `skills/<name>/` (exactly seven approved skills). Do not recreate `plugins/`, `.ae-source`, installers, or MCP shells.
 - Skills are closed trees: no cross-skill name references, sibling paths, central dispatcher, or `tools/` coupling in skill prose.
-- Invoke only when the user explicitly names an `ae-*` skill; do not invent full-pipeline or multi-agent defaults.
+- Invoke only when the user explicitly names an `ae-*` skill; invocation does not mandate a full pipeline or multi-agent orchestration.
+- Follow host capabilities and user instructions when delegating within the current task to native subagents. Handle simple tasks directly, parallelize independent tasks, and serialize conflicting writes; the main agent owns integration and final verification. Delegation does not expand authorization.
 - Public repo boundary: keep process notes and long-term memory out of this repository; use External Docs Context for `docsRoot`.

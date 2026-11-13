@@ -8,6 +8,8 @@
 - A host that supports [Agent Skills](https://www.npmjs.com/package/skills)
 - Network access to `YaoGUanquan/codex-ai-agent-engine` (or to npm for the optional package path below)
 
+All seven skills can run with a single agent. Multi-agent capabilities and their switches are managed by the host. Installing this skill collection does not modify user-level configuration.
+
 This repository **no longer** ships `install-project.mjs` / `install-global.mjs` / `update-ae-codex.mjs` or language-switch scripts.
 
 ## Install With The skills CLI

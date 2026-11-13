@@ -8,6 +8,8 @@ English: [INSTALL.md](INSTALL.md)
 - 支持 [Agent Skills](https://www.npmjs.com/package/skills) 的宿主（例如 Codex / Cursor 等已对接 skills 目录的环境）
 - 网络可访问本仓库（GitHub：`YaoGUanquan/codex-ai-agent-engine`；若走下方 npm 路径则需可访问 npm registry）
 
+七个技能均可由单个代理执行。多代理能力及其开关由宿主管理。安装本技能集合不会修改用户级配置。
+
 本仓库**不再**提供 `install-project.mjs` / `install-global.mjs` / `update-ae-codex.mjs` 或语言切换脚本。
 
 ## 用 skills CLI 安装
