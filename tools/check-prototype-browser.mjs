@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join, resolve, sep } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { once } from 'node:events'
+import { stripVTControlCharacters } from 'node:util'
 
 const repo = fileURLToPath(new URL('..', import.meta.url))
 const provided = process.env.PROTOTYPE_TEST_WORKSPACE
@@ -68,17 +69,20 @@ try {
   }
 
   server = spawn(process.execPath, [join(root, 'node_modules/vite/bin/vite.js'), '--port', '0'], { cwd: root, windowsHide: true })
+  let timeout
   const address = await new Promise((resolve, reject) => {
-    const timeout = setTimeout(() => reject(Error('Vite did not start')), 30_000)
+    let stdout = '', stderr = ''
+    const startupError = message => Error(`${message}\n${stripVTControlCharacters(stdout + stderr).trim()}`.trim())
+    timeout = setTimeout(() => reject(startupError('Timed out waiting for the Vite address')), 30_000)
     server.once('error', reject)
-    server.once('exit', code => reject(Error('Vite exited: ' + code)))
-    let output = ''
+    server.once('close', (code, signal) => reject(startupError(`Vite exited: ${signal ?? code}`)))
+    server.stderr.on('data', data => { stderr += data })
     server.stdout.on('data', data => {
-      output += data
-      const address = /http:\/\/127\.0\.0\.1:\d+\//.exec(output)?.[0]
-      if (address) { clearTimeout(timeout); resolve(address) }
+      stdout += data
+      const address = /http:\/\/127\.0\.0\.1:\d+\//.exec(stripVTControlCharacters(stdout))?.[0]
+      if (address) resolve(address)
     })
-  })
+  }).finally(() => clearTimeout(timeout))
   const require = createRequire(join(root, 'package.json'))
   const { chromium } = require('playwright')
   browser = await chromium.launch({ channel: process.env.PROTOTYPE_CHROMIUM_CHANNEL, headless: true })
@@ -211,9 +215,10 @@ try {
   try {
     await browser?.close()
   } finally {
-    if (server && server.exitCode === null) {
+    if (server?.pid && server.exitCode === null && server.signalCode === null) {
+      const exited = once(server, 'exit')
       server.kill()
-      await once(server, 'exit')
+      await exited
     }
     if (runTemp) {
       assert.ok(resolve(root).startsWith(resolve(runTemp) + sep))
