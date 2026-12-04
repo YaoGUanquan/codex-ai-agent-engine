@@ -18,3 +18,7 @@ compatibility: Markdown only; uses the target project's integration runner and p
 7. 用 finally 或项目 fixture 生命周期回收本次拥有的隔离资源。清理失败独立报告，不能覆盖原始失败；随后报告实际检查和未验证边界。
 
 不自动扩展为压力测试、生产探测或部署。真实数据库写入、迁移和外部副作用需要对应授权；测试请求不授权 Git 写入。记录脱敏证据，不输出令牌、Cookie、个人信息或完整敏感响应。
+
+实施、修复或执行测试时，使用 [交付检查](references/delivery-gate.md) 运行已确定的必跑项并输出 gate-report.json。实施和修复请求默认进入 repair 模式，直接修复有证据且在授权内的问题，复跑失败项及受影响检查。只执行测试或只读分析使用 read-only 模式。遇到阻塞时记录原因，继续独立检查。
+
+遇到 Spring Boot 项目时用 [项目画像](references/spring-profile.md) 识别构建、测试模块和实际隔离方式。

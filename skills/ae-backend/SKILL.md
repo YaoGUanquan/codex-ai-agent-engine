@@ -33,3 +33,5 @@ compatibility: Markdown only; uses the target project's backend language, depend
 认证通过和 HTTP 成功不能证明业务正确或写入已提交；需要验证持久化时检查受影响记录及副作用。静态、隔离测试、真实接口与部署证据分别报告。缺运行条件只阻塞相关验证，不虚报通过。
 
 Git 写入、部署、数据库迁移和真实数据修复分别取得授权。保留密钥、身份信息与原始敏感日志的私密性，不硬编码凭据，不在响应中暴露内部错误细节。
+
+实施、修复或执行测试时，使用 [交付检查](references/delivery-gate.md) 运行已确定的必跑项并输出 gate-report.json。实施和修复请求默认进入 repair 模式，直接修复有证据且在授权内的问题，复跑失败项及受影响检查。只执行测试或只读分析使用 read-only 模式。遇到阻塞时记录原因，继续独立检查。

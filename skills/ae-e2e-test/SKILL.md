@@ -23,3 +23,7 @@ compatibility: Markdown only; requires the target project's browser test runner,
 7. 变更后复跑受影响用例，复用仍有效的其他证据。输出结果、附件位置、环境限制和剩余风险。
 
 不得删除断言、无理由跳过、加重试或擅自更新视觉基线掩盖失败。缺少浏览器、认证或隔离条件时标记阻塞，不声称实际验收通过。敏感认证与取证材料保持本地私密；Git 写入和外部发布另需授权。
+
+实施、修复或执行测试时，使用 [交付检查](references/delivery-gate.md) 运行已确定的必跑项并输出 gate-report.json。实施和修复请求默认进入 repair 模式，直接修复有证据且在授权内的问题，复跑失败项及受影响检查。只执行测试或只读分析使用 read-only 模式。遇到阻塞时记录原因，继续独立检查。
+
+交互验收优先复用项目现有 runner，缺少合适入口时可用本技能的 [本机浏览器验收](references/browser.md)。
