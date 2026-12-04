@@ -18,7 +18,7 @@ git diff --check
 
 - `package.json` `version` matches the new changelog heading (SemVer).
 - `files` whitelist is only `skills/`, `LICENSE`, `NOTICE.md`.
-- `skills/` contains exactly: `ae-grill`, `ae-frontend`, `ae-backend`, `ae-unit-test`, `ae-integration-test`, `ae-e2e-test`, `ae-e2e-suite`.
+- `skills/` contains exactly: `ae-spec`, `ae-grill`, `ae-frontend`, `ae-backend`, `ae-unit-test`, `ae-integration-test`, `ae-e2e-test`, `ae-e2e-suite`.
 - No retired roots: `plugins/`, `scripts/` installers, `.ae-source`, `.agents/skills` as a distribute source.
 
 3. Confirm docs:
@@ -45,7 +45,7 @@ npx skills add YaoGUanquan/codex-ai-agent-engine -l
 
 ```text
 After installing with the skills CLI, open a fresh host thread.
-Confirm the seven ae-* skills are listed and that retired plugin skills are absent.
+Confirm the eight ae-* skills are listed and that retired plugin skills are absent.
 Explicitly invoke one skill (for example $ae-grill) and confirm it loads.
 ```
 
@@ -58,3 +58,10 @@ ls upstream-ai-agent-engine
 This should fail or show no directory.
 
 8. Commit, tag, and publish only with explicit human authorization. This checklist is not authorization to push, merge, or release.
+
+For releases containing the prototype editor, generate an isolated workspace, install its dependencies,
+build the editor, and record browser results for desktop and mobile canvases. Verify offline navigation
+and the approved revision exports. Verify the Windows Slipwing path and the Playwright fallback,
+then run the Spring Boot representative fixtures and inspect what npm pack includes.
+The isolated Spring fixture under `tests/fixtures/spring-containers/` runs on Linux CI with Docker and Compose.
+That job verifies committed reads, rollbacks and cleanup through both Testcontainers and Compose.

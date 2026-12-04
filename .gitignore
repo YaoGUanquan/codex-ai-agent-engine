@@ -39,6 +39,7 @@ dist/
 build/
 coverage/
 .cache/
+/tests/fixtures/spring-containers/target/
 
 # OS/editor noise
 .DS_Store

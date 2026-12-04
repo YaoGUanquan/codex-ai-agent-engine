@@ -1,0 +1,14 @@
+services:
+  postgres:
+    image: postgres:17.9-alpine
+    environment:
+      POSTGRES_DB: ae_fixture
+      POSTGRES_USER: ae_fixture
+      POSTGRES_PASSWORD: ${AE_FIXTURE_PASSWORD:?Generate a password for this isolated run}
+    ports:
+      - '127.0.0.1::5432'
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-U', 'ae_fixture', '-d', 'ae_fixture']
+      interval: 2s
+      timeout: 3s
+      retries: 20

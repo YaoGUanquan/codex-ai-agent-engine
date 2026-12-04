@@ -58,6 +58,19 @@ jobs:
       - name: npm run check:smoke
         run: npm run check:smoke
 
+      - name: Prototype editor and offline delivery
+        if: matrix.node == 22
+        run: npm run check:prototype-browser
+
+      - name: Spring Boot isolated database tests
+        if: runner.os == 'Linux' && matrix.node == 22
+        working-directory: tests/fixtures/spring-containers
+        run: |
+          export AE_FIXTURE_PASSWORD="$(openssl rand -hex 16)"
+          export COMPOSE_PROJECT_NAME="ae-fixture-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          trap 'docker compose -f compose.fixture.yaml down --volumes' EXIT
+          mvn -B -ntp test
+
       - name: Whitespace check (PR diff)
         if: github.event_name == 'pull_request' && runner.os == 'Linux'
         env:
