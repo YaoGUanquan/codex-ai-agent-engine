@@ -5,14 +5,22 @@ import { parseDocument } from 'yaml'
 import { isMain, isWithin, repoRoot, walkFiles } from './files.mjs'
 
 export const requiredSkills = [
-  'ae-grill', 'ae-frontend', 'ae-backend', 'ae-unit-test',
+  'ae-grill', 'ae-spec', 'ae-frontend', 'ae-backend', 'ae-unit-test',
   'ae-integration-test', 'ae-e2e-test', 'ae-e2e-suite',
 ]
 const allowedFields = new Set(['name', 'description', 'license', 'compatibility', 'metadata', 'allowed-tools'])
 const textExtensions = new Set(['.md', '.mjs', '.js', '.cjs', '.json', '.yaml', '.yml', '.py', '.sh', '.ps1'])
+const editorDependencies = {
+  'assets/editor/vite.config.mjs': ['@vitejs/plugin-vue'],
+  'assets/editor/src/main.mjs': ['vue'],
+  'assets/editor/src/useEditor.mjs': ['vue'],
+  'assets/editor/core/extensions.mjs': ['parse5'],
+  'assets/editor/core/workspace.mjs': ['qrcode-generator'],
+  'assets/editor/scripts/export.mjs': ['fflate', 'playwright'],
+}
 const scriptExtensions = new Set(['.mjs', '.js', '.cjs'])
 const legacy = /plugins[\\/]ai-agent-engine-codex|\.codex-plugin|\.mcp\.json|\.ae-source|(?:scripts[\\/])?ae-tools\.mjs|AE_RUNTIME_ROOT|resolve-runtime-entry|docs[\\/]08-ai-memory|docs[\\/]ae[\\/](?:gates|plans|evidence)|(?:install|update)-(?:project|global)\.mjs/i
-const hostSyntax = /\$ARGUMENTS\b|\bsubagent_type\b|\bAskUserQuestion\b|\bspawn_agent\b|\brequest_user_input\b|\bmodel:\s*\S+|[.]codex[\\/]|[.]claude[\\/]|\b(?:gpt-\d|claude-\d|gemini-\d)|(?:[A-Za-z]:[\\/]|~\/|\/Users\/|\/home\/)/
+const hostSyntax = /\$ARGUMENTS\b|\bsubagent_type\b|\bAskUserQuestion\b|\bspawn_agent\b|\brequest_user_input\b|\bmodel:\s*\S+|[.]codex[\\/]|[.]claude[\\/]|\b(?:gpt-\d|claude-\d|gemini-\d)|(?:\b[A-Za-z]:[\\/]|~\/|\/Users\/|\/home\/)/
 
 function parseFrontmatter(text) {
   const match = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(text)
@@ -113,7 +121,8 @@ export function validateSkill(root) {
           for (const match of text.matchAll(/(?:\bfrom\s*|\bimport\s*(?:\(\s*)?|\brequire\s*\(\s*|\bnew\s+URL\s*\(\s*)['"]([^'"]+)['"]/g)) {
             const target = match[1]
             if (target.startsWith('.')) localTarget(skillRoot, file, target)
-            else if (!builtinModules.includes(target.replace(/^node:/, ''))) throw new Error(`Non-local script dependency: ${target}`)
+            else if (!builtinModules.includes(target.replace(/^node:/, ''))
+              && !(name === 'ae-spec' && editorDependencies[label.replace(/\\/g, '/')]?.includes(target))) throw new Error(`Non-local script dependency: ${target}`)
           }
           if (/\b(?:import|require)\s*\(\s*[^'"\s]/.test(text)) throw new Error('Dynamic script dependencies cannot be verified')
         }
@@ -134,7 +143,7 @@ export function validateCollection(root = resolve(repoRoot, 'skills')) {
     // Walking first rejects directory links even when they look like named skills.
     const files = walkFiles(root)
     const names = [...new Set(files.map((file) => relative(root, file).split(/[\\/]/)[0]))].sort()
-    if (JSON.stringify(names) !== JSON.stringify([...requiredSkills].sort())) errors.push('Collection must contain exactly the seven approved skills')
+    if (JSON.stringify(names) !== JSON.stringify([...requiredSkills].sort())) errors.push('Collection must contain exactly the eight approved skills')
     results = names.map((name) => validateSkill(resolve(root, name)))
     errors.push(...results.flatMap((result) => result.errors.map((error) => `${result.name}: ${error}`)))
     // Empty unexpected directories are also invalid.

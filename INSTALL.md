@@ -8,7 +8,7 @@
 - A host that supports [Agent Skills](https://www.npmjs.com/package/skills)
 - Network access to `YaoGUanquan/codex-ai-agent-engine` (or to npm for the optional package path below)
 
-All seven skills can run with a single agent. Multi-agent capabilities and their switches are managed by the host. Installing this skill collection does not modify user-level configuration.
+All eight skills can run with a single agent. Multi-agent capabilities and their switches are managed by the host. Installing this skill collection does not modify user-level configuration.
 
 This repository **no longer** ships `install-project.mjs` / `install-global.mjs` / `update-ae-codex.mjs` or language-switch scripts.
 
@@ -32,7 +32,7 @@ Common flags (current `skills` package):
 | `-a, --agent` | Target agent directories (`*` for all) |
 | `--copy` | Copy files instead of symlinking |
 
-### Install all seven
+### Install all eight
 
 ```bash
 npx skills add YaoGUanquan/codex-ai-agent-engine -y -s '*'
@@ -52,7 +52,7 @@ npx skills add YaoGUanquan/codex-ai-agent-engine -g -y -s '*'
 
 ### Optional: install from npm
 
-Primary install is still GitHub via `skills add` above. If you prefer the published package [`ai-agent-engine-codex`](https://www.npmjs.com/package/ai-agent-engine-codex) (`0.5.0+`):
+Primary install is still GitHub via `skills add` above. The example below installs the published `0.5.0` package with seven skills. Install from the current source to try the eight-skill development version.
 
 ```bash
 npm install ai-agent-engine-codex@0.5.0
@@ -80,8 +80,8 @@ Incidental words like “frontend” or “test” in natural language are **not
 ## Migrating From The Old Plugin
 
 1. **Identify**: leftover `plugins/ai-agent-engine-codex`, `.codex-plugin`, old install scripts, or many retired `ae-*` entries (`ae-help`, `ae-plan`, `ae-work`, `ae-lfg`, `ae-prd`, …).
-2. **Disable**: remove the old plugin/skills in the host so they do not load beside the new seven.
-3. **Reinstall**: use `npx skills add` from this doc for `0.5.0`; do not run the legacy updater path.
+2. **Disable**: remove the old plugin/skills in the host so they do not load beside the current collection.
+3. **Reinstall**: use `npx skills add` from this doc; do not run the legacy updater path.
 4. **Keep personal data**: user docs, memory, config, backups, and journals stay; this release does not auto-scan or uninstall real personal installs.
 
 See [README.en.md](README.en.md) “Migrating From The Old Plugin” and [CHANGELOG.en.md](CHANGELOG.en.md) `0.5.0` for capability mapping.
@@ -89,7 +89,7 @@ See [README.en.md](README.en.md) “Migrating From The Old Plugin” and [CHANGE
 ## Remove And Update
 
 ```bash
-npx skills remove ae-grill ae-frontend ae-backend ae-unit-test ae-integration-test ae-e2e-test ae-e2e-suite
+npx skills remove ae-spec ae-grill ae-frontend ae-backend ae-unit-test ae-integration-test ae-e2e-test ae-e2e-suite
 npx skills update
 ```
 

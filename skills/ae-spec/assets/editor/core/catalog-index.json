@@ -1,0 +1,330 @@
+[
+  {
+    "id": "comp-accordion",
+    "label": "折叠面板"
+  },
+  {
+    "id": "comp-alert",
+    "label": "提醒"
+  },
+  {
+    "id": "comp-arrow",
+    "label": "箭头"
+  },
+  {
+    "id": "comp-audio",
+    "label": "音频"
+  },
+  {
+    "id": "comp-avatar",
+    "label": "头像"
+  },
+  {
+    "id": "comp-badge",
+    "label": "徽章"
+  },
+  {
+    "id": "comp-border",
+    "label": "边框"
+  },
+  {
+    "id": "comp-breadcrumb",
+    "label": "面包屑"
+  },
+  {
+    "id": "comp-button",
+    "label": "按钮"
+  },
+  {
+    "id": "comp-calendar",
+    "label": "日历"
+  },
+  {
+    "id": "comp-card",
+    "label": "卡片"
+  },
+  {
+    "id": "comp-carousel",
+    "label": "轮播"
+  },
+  {
+    "id": "chart-area",
+    "label": "面积图"
+  },
+  {
+    "id": "chart-bar",
+    "label": "柱状图"
+  },
+  {
+    "id": "chart-donut",
+    "label": "环形图"
+  },
+  {
+    "id": "chart-funnel",
+    "label": "漏斗图"
+  },
+  {
+    "id": "chart-gauge",
+    "label": "仪表盘"
+  },
+  {
+    "id": "chart-hbar",
+    "label": "条形图"
+  },
+  {
+    "id": "chart-heatmap",
+    "label": "热力图"
+  },
+  {
+    "id": "chart-line",
+    "label": "折线图"
+  },
+  {
+    "id": "chart-pie",
+    "label": "饼图"
+  },
+  {
+    "id": "chart-radar",
+    "label": "雷达图"
+  },
+  {
+    "id": "chart-scatter",
+    "label": "散点图"
+  },
+  {
+    "id": "chart-sparkline",
+    "label": "迷你趋势"
+  },
+  {
+    "id": "chart-stacked-bar",
+    "label": "堆叠柱状图"
+  },
+  {
+    "id": "comp-checkbox",
+    "label": "复选框"
+  },
+  {
+    "id": "comp-clock",
+    "label": "时钟"
+  },
+  {
+    "id": "comp-columns",
+    "label": "分栏"
+  },
+  {
+    "id": "comp-crud",
+    "label": "列表管理"
+  },
+  {
+    "id": "comp-date",
+    "label": "日期"
+  },
+  {
+    "id": "comp-descr",
+    "label": "描述"
+  },
+  {
+    "id": "comp-detail",
+    "label": "详情"
+  },
+  {
+    "id": "comp-divider",
+    "label": "分割线"
+  },
+  {
+    "id": "comp-drawer",
+    "label": "抽屉"
+  },
+  {
+    "id": "comp-ellipse",
+    "label": "椭圆"
+  },
+  {
+    "id": "comp-empty",
+    "label": "空态"
+  },
+  {
+    "id": "comp-filelist",
+    "label": "附件列表"
+  },
+  {
+    "id": "comp-filter",
+    "label": "筛选"
+  },
+  {
+    "id": "comp-form",
+    "label": "表单"
+  },
+  {
+    "id": "comp-glow",
+    "label": "光效"
+  },
+  {
+    "id": "comp-grid",
+    "label": "网格"
+  },
+  {
+    "id": "comp-icon",
+    "label": "图标"
+  },
+  {
+    "id": "comp-input",
+    "label": "输入"
+  },
+  {
+    "id": "comp-kpi",
+    "label": "指标"
+  },
+  {
+    "id": "comp-line",
+    "label": "线条"
+  },
+  {
+    "id": "comp-list",
+    "label": "列表"
+  },
+  {
+    "id": "comp-metrics",
+    "label": "指标组"
+  },
+  {
+    "id": "comp-modal",
+    "label": "弹窗"
+  },
+  {
+    "id": "comp-pagination",
+    "label": "分页"
+  },
+  {
+    "id": "comp-player",
+    "label": "播放器"
+  },
+  {
+    "id": "comp-progress",
+    "label": "进度"
+  },
+  {
+    "id": "comp-qrcode",
+    "label": "二维码"
+  },
+  {
+    "id": "comp-radio",
+    "label": "单选"
+  },
+  {
+    "id": "comp-rating",
+    "label": "评分"
+  },
+  {
+    "id": "comp-rect",
+    "label": "矩形"
+  },
+  {
+    "id": "comp-ring",
+    "label": "进度环"
+  },
+  {
+    "id": "comp-rule",
+    "label": "页面规则"
+  },
+  {
+    "id": "comp-screen-title",
+    "label": "大屏标题"
+  },
+  {
+    "id": "comp-select",
+    "label": "下拉选择"
+  },
+  {
+    "id": "comp-shell",
+    "label": "页面布局"
+  },
+  {
+    "id": "comp-sidenav",
+    "label": "侧边导航"
+  },
+  {
+    "id": "comp-signature",
+    "label": "签字画板"
+  },
+  {
+    "id": "comp-stat",
+    "label": "统计"
+  },
+  {
+    "id": "comp-status",
+    "label": "状态"
+  },
+  {
+    "id": "comp-statusgrid",
+    "label": "状态网格"
+  },
+  {
+    "id": "comp-stepper",
+    "label": "步进器"
+  },
+  {
+    "id": "comp-steps",
+    "label": "步骤"
+  },
+  {
+    "id": "comp-switch",
+    "label": "开关"
+  },
+  {
+    "id": "comp-table",
+    "label": "表格"
+  },
+  {
+    "id": "comp-tabs",
+    "label": "标签页"
+  },
+  {
+    "id": "comp-taggroup",
+    "label": "标签组"
+  },
+  {
+    "id": "comp-text",
+    "label": "正文"
+  },
+  {
+    "id": "comp-textarea",
+    "label": "文本区"
+  },
+  {
+    "id": "comp-timeline",
+    "label": "时间线"
+  },
+  {
+    "id": "comp-title",
+    "label": "标题"
+  },
+  {
+    "id": "comp-toast",
+    "label": "提示"
+  },
+  {
+    "id": "comp-toolbar",
+    "label": "工具栏"
+  },
+  {
+    "id": "comp-topbar",
+    "label": "顶栏"
+  },
+  {
+    "id": "comp-tree",
+    "label": "树"
+  },
+  {
+    "id": "comp-upload",
+    "label": "上传"
+  },
+  {
+    "id": "comp-video",
+    "label": "视频"
+  },
+  {
+    "id": "comp-videowall",
+    "label": "视频监控墙"
+  }
+]

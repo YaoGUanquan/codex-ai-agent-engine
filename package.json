@@ -1,9 +1,9 @@
 {
   "name": "ai-agent-engine-codex",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "private": false,
   "type": "module",
-  "description": "Seven self-contained engineering skills for requirements, frontend, backend and layered testing.",
+  "description": "Eight independent engineering skills for prototypes, requirements, development and testing.",
   "license": "GPL-2.0-only",
   "scripts": {
     "test": "node tools/run-tests.mjs",
@@ -11,6 +11,7 @@
     "check:syntax": "node tools/check-syntax.mjs",
     "check:contracts": "node tools/validate.mjs && node tools/check-repository.mjs && node tools/check-release-notes.mjs && node tools/check-public-content.mjs",
     "check:smoke": "node tools/check-smoke.mjs",
+    "check:prototype-browser": "node tools/check-prototype-browser.mjs",
     "check:all": "npm test && npm run check && npm run check:smoke"
   },
   "files": [

@@ -8,7 +8,7 @@ English: [INSTALL.md](INSTALL.md)
 - 支持 [Agent Skills](https://www.npmjs.com/package/skills) 的宿主（例如 Codex / Cursor 等已对接 skills 目录的环境）
 - 网络可访问本仓库（GitHub：`YaoGUanquan/codex-ai-agent-engine`；若走下方 npm 路径则需可访问 npm registry）
 
-七个技能均可由单个代理执行。多代理能力及其开关由宿主管理。安装本技能集合不会修改用户级配置。
+八个技能均可由单个代理执行。多代理能力及其开关由宿主管理。安装本技能集合不会修改用户级配置。
 
 本仓库**不再**提供 `install-project.mjs` / `install-global.mjs` / `update-ae-codex.mjs` 或语言切换脚本。
 
@@ -52,7 +52,7 @@ npx skills add YaoGUanquan/codex-ai-agent-engine -g -y -s '*'
 
 ### 可选：从 npm 安装
 
-首选仍是上面的 GitHub `skills add`。若要用已发布的 npm 包 [`ai-agent-engine-codex`](https://www.npmjs.com/package/ai-agent-engine-codex)（`0.5.0` 起）：
+首选仍是上面的 GitHub `skills add`。下列命令安装已发布的 `0.5.0`，包含七个技能。要试用开发中的八技能版本，请从当前源码安装。
 
 ```bash
 npm install ai-agent-engine-codex@0.5.0
@@ -81,7 +81,7 @@ $ae-unit-test …
 
 1. **识别**：仍存在 `plugins/ai-agent-engine-codex`、`.codex-plugin`、旧安装脚本，或 skills 列表中有大量已退役入口（`ae-help`、`ae-plan`、`ae-work`、`ae-lfg`、`ae-prd` 等）。
 2. **停用**：在宿主设置或 skills 管理中移除旧插件/旧技能，避免与新七技能重复加载。
-3. **重装**：用本文的 `npx skills add` 安装 `0.5.0` 技能；不要再执行旧更新流程。
+3. **重装**：用本文的 `npx skills add` 安装当前技能；不要再执行旧更新流程。
 4. **保留个人数据**：用户文档、记忆、配置、备份、journal 一律保留；本版本不会自动扫描或卸载真实个人安装。
 
 旧入口合并去向见 [README.md](README.md)「从旧插件迁移」与 [CHANGELOG.md](CHANGELOG.md) `0.5.0`。
@@ -89,7 +89,7 @@ $ae-unit-test …
 ## 卸载与更新
 
 ```bash
-npx skills remove ae-grill ae-frontend ae-backend ae-unit-test ae-integration-test ae-e2e-test ae-e2e-suite
+npx skills remove ae-spec ae-grill ae-frontend ae-backend ae-unit-test ae-integration-test ae-e2e-test ae-e2e-suite
 npx skills update
 ```
 

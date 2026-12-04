@@ -1,6 +1,6 @@
 # AI Agent Engine for Codex
 
-Seven self-contained engineering skills for decision grilling, frontend/backend work, and layered testing. The only distributable skill source is `skills/<name>/`. Repository validators live in `tools/`; regression tests live in `tests/`.
+Eight independent engineering skills for editable prototypes, requirements, development, and testing. The only distributable skill source is `skills/<name>/`. Repository validators live in `tools/`; regression tests live in `tests/`.
 
 Design inspiration: [AI Agent Engine](https://gitee.com/jiangqiang1996/ai-agent-engine) (independent implementation; upstream prose is not copied). License stays `GPL-2.0-only`.
 
@@ -8,8 +8,8 @@ Design inspiration: [AI Agent Engine](https://gitee.com/jiangqiang1996/ai-agent-
 
 ## Current Mainline Facts
 
-- Version: `0.5.0`
-- Skill source: `skills/` (exactly seven; each skill is a closed resource tree and can be copied alone)
+- Development version `0.6.0`
+- Skill source: `skills/` (exactly eight; each skill is a closed resource tree and can be copied alone)
 - Install: standard [skills](https://www.npmjs.com/package/skills) CLI; **no** project/global installers, `none|core|all` implicit tiers, or MCP shell
 - Invocation: name the skill explicitly (for example `$ae-frontend` / `ae-grill`); invocation does not mandate a full workflow or multi-agent orchestration
 - Delegation: skills can run with a single agent. Where the host supports it and in line with user instructions, the main agent may delegate independent tasks to native subagents within the current task; it owns integration and final verification. Delegation does not expand authorization.
@@ -23,7 +23,7 @@ Requires Node.js ≥ 20 and a host that supports Agent Skills.
 # List skills in this repository
 npx skills add YaoGUanquan/codex-ai-agent-engine -l
 
-# Install all seven into the current project
+# Install all eight into the current project
 npx skills add YaoGUanquan/codex-ai-agent-engine -y -s '*'
 
 # Install one skill
@@ -33,9 +33,9 @@ npx skills add YaoGUanquan/codex-ai-agent-engine -y -s ae-grill
 npx skills add YaoGUanquan/codex-ai-agent-engine -g -y -s '*'
 ```
 
-You can also copy a single `skills/<name>/` folder into the host skills directory; keep `SKILL.md` and any `references/` together.
+You can also copy a single `skills/<name>/` folder into the host skills directory; keep the complete skill folder with its scripts, assets, and references.
 
-Optional npm path (package [`ai-agent-engine-codex`](https://www.npmjs.com/package/ai-agent-engine-codex)): `npm install ai-agent-engine-codex@0.5.0`, then `npx skills experimental_sync -y`. Do not `skills add` the npm package name. See [INSTALL.md](INSTALL.md).
+The published npm version `0.5.0` contains seven skills. See [INSTALL.md](INSTALL.md) for npm and source installation.
 
 Invocation examples (Codex / hosts that support `$skill`):
 
@@ -51,10 +51,11 @@ $ae-e2e-suite organize the project E2E suite and CI gate
 
 See [INSTALL.md](INSTALL.md) for install, migration, and removal detail.
 
-## The Seven Skills
+## The Eight Skills
 
 | Skill | Purpose |
 | --- | --- |
+| `ae-spec` | Editable Vue prototype, annotations, and offline delivery after revision approval |
 | `ae-grill` | Requirements and design questioning: inspect the repo first, one key decision at a time, with a recommendation and rationale; default output is session consensus only |
 | `ae-frontend` | Frontend design, pages, and interaction; `mode=dev\|fix` |
 | `ae-backend` | Backend implementation and root-cause fixes; `mode=dev\|fix`; keeps auth, contracts, transactions, and data-scale constraints |
@@ -70,11 +71,11 @@ No PPT, TTS, SSH ops, standalone code-review entry, config center, or generic ru
 Earlier releases shipped a Codex plugin (`plugins/ai-agent-engine-codex`) plus install/update scripts and optional implicit tiers. From `0.5.0` this is a standalone skill set:
 
 1. Identify old installs: leftover `ai-agent-engine-codex` plugin trees, `.codex-plugin`, old `install-*` / `update-*` scripts, or a long list of retired `ae-*` skills (`ae-help`, `ae-plan`, `ae-lfg`, and similar).
-2. Disable or remove the old plugin/skills in the host so they do not load beside the new seven.
+2. Disable or remove the old plugin/skills in the host so they do not load beside the current collection.
 3. Install with `npx skills add ...` above; **do not** run legacy `install-project` / `update-ae-codex`.
 4. Keep personal docs, memory, config, backups, and journals; this release does **not** auto-scan or clean real personal installs.
 
-Capability mapping (summary): clarification → `ae-grill`; frontend/design → `ae-frontend`; backend/SQL/service root cause → `ae-backend`; unit/TDD → `ae-unit-test`; API/business integration → `ae-integration-test`; browser cases → `ae-e2e-test`; E2E infra/CI → `ae-e2e-suite`. Orchestration, gates, graph, memory, archive, installers, language switchers, and multi-agent runtime are retired; see the `0.5.0` entry in [CHANGELOG.en.md](CHANGELOG.en.md).
+Capability mapping (summary): clarification → `ae-grill`; frontend/design → `ae-frontend`; backend/SQL/service root cause → `ae-backend`; unit/TDD → `ae-unit-test`; API/business integration → `ae-integration-test`; browser cases → `ae-e2e-test`; E2E infra/CI → `ae-e2e-suite`. The old central orchestration, gate, graph, memory, archive, installer, language switcher, and multi-agent runtime is retired; see the `0.5.0` entry in [CHANGELOG.en.md](CHANGELOG.en.md).
 
 ## Repository Layout
 
@@ -105,6 +106,11 @@ npm run check:smoke
 
 Full history: [CHANGELOG.en.md](CHANGELOG.en.md). This section keeps at most five entries.
 
+### 0.6.0 (2026-12-04)
+- Add `ae-spec` for editable prototypes, annotations, revision approval and offline delivery, with 82 built-in components and charts.
+- Add standalone delivery gates to six engineering skills and Spring Boot profiling to the Java test skills.
+- Add Windows Slipwing and Playwright browser adapters to the prototype, frontend and E2E skills.
+
 ### 0.5.0 (2026-10-21)
 - Rebuild as a standalone engineering skill set: sole distribute source `skills/` (seven skills), validators under `tools/`; remove the old plugin manifest, MCP shell, installers/updaters, and orchestration/gate/graph/memory runtime.
 - Docs and install use the standard skills CLI; retire `none|core|all` implicit tiers and the old plugin update path; version `0.5.0`.
@@ -126,11 +132,6 @@ Full history: [CHANGELOG.en.md](CHANGELOG.en.md). This section keeps at most fiv
 - Parallel analysis separates file vs business-resource read/write conflicts and serializes local conflicts by wave; add host quotas, execution state, and auto concurrency config; keep explicit off switches and read-only selection; unrelated dirty changes no longer block delegation by default.
 - Strengthen memory, query, and concurrency bounds from data source to output; add isolated data fixtures and five real-model contrast norms; prefer `gpt-6.1-sol` for the first round and do not silently swap models.
 - Verification: `npm test`, `npm run check`, `npm run check:smoke`, `git diff --check`. Static and isolated install checks prove helper tools, rules, and distribution contracts only; real model contrasts are incomplete; do not claim quality, latency, or production capacity gains.
-
-### 0.3.56 (2026-10-15)
-- Unify test scope, reuse of passing results, and invalidation rules: focus after a single failure, explain before widening to full runs; review, delivery, and context recovery do not auto-rerun; remove fixed execution counts and “dirty workspace always confirm”. Tighten skill-entry trigger wording so specialized gates load only after an explicit ask (default `implicit` tier remains `all`, matching the mid-I agreement).
-- GPT-6.1 is the primary behavior-acceptance target, with eight reusable evaluation scenes and a three-pair / two-runs-each protocol for later models; real model-behavior evaluation is not done, so do not claim proven performance or quality gains.
-- Verification: `node --test tests/model-adaptation.test.mjs tests/instruction-audit.test.mjs`, `npm test`, `npm run check`, `npm run check:smoke`, `git diff --check`. Static and isolated install checks prove rules, metadata, and distribution contracts; recorded delivery results remain authoritative for outcomes and misses.
 
 ## Important Boundaries
 

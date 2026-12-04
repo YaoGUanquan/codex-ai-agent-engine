@@ -4,6 +4,11 @@
 
 English: [CHANGELOG.en.md](CHANGELOG.en.md)
 
+### 0.6.0（2026-12-04）
+- 新增 `ae-spec`。可编辑原型支持多页面、热区、规则和批注，确认修订后可导出离线 HTML、PNG、SVG 和 ZIP。内置 82 个组件与图表，支持受信任的项目目录扩展。
+- 六个开发及测试技能独立生成 `gate-report.json`，提供失败归因和修复回归记录。Java 测试技能提供 Maven、Gradle 和 Spring Boot 3/4 画像与隔离真库策略。
+- 原型、前端和端到端测试支持 Windows Slipwing 与 Playwright CLI 浏览器验收。
+
 ### 0.5.0（2026-10-21）
 - 全面改为独立工程技能集合：唯一分发源 `skills/`（恰好 7 个：`ae-grill`、`ae-frontend`、`ae-backend`、`ae-unit-test`、`ae-integration-test`、`ae-e2e-test`、`ae-e2e-suite`）；仓库校验迁入 `tools/`，回归在 `tests/`。
 - 移除旧插件 manifest、MCP 壳、项目/全局安装更新器、语言切换，以及编排、gate、issue、图谱、记忆与归档 runtime；不再提供 `none|core|all` 隐式档位或兼容壳。

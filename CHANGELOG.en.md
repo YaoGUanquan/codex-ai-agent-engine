@@ -4,6 +4,11 @@ This file is the complete release history of AI Agent Engine for Codex (since 0.
 
 中文版本: [CHANGELOG.md](CHANGELOG.md)
 
+### 0.6.0 (2026-12-04)
+- Add `ae-spec` with editable multi-page prototypes, hotspots, rules and annotations. Approved revisions can export offline HTML, PNG, SVG and ZIP. The editor comes with 82 built-in components and charts and supports trusted local catalog extensions.
+- Add independent `gate-report.json` execution to six engineering skills, with failure attribution and repair verification. Java test skills profile Maven, Gradle and Spring Boot 3/4 and describe isolated database verification.
+- Add Windows Slipwing and Playwright CLI browser verification to the prototype, frontend and E2E skills.
+
 ### 0.5.0 (2026-10-21)
 - Rebuild as a standalone engineering skill set: sole distribute source `skills/` (exactly seven: `ae-grill`, `ae-frontend`, `ae-backend`, `ae-unit-test`, `ae-integration-test`, `ae-e2e-test`, `ae-e2e-suite`); validators move to `tools/`, regressions stay in `tests/`.
 - Remove the old plugin manifest, MCP shell, project/global installers and updaters, language switchers, and orchestration/gate/issue/graph/memory/archive runtime; no `none|core|all` implicit tiers or compatibility shims.

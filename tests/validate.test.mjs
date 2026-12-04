@@ -33,7 +33,7 @@ compatibility: Markdown only; no bundled runtime.
 Do the requested work with local references only.
 `
 
-test('validateCollection accepts the repository seven-skill layout', () => {
+test('validateCollection accepts the repository eight-skill layout', () => {
   const result = validateCollection(skillsRoot)
   assert.equal(result.status, 'ok', result.errors.join('\n'))
   assert.deepEqual(result.skills.slice().sort(), [
@@ -43,6 +43,7 @@ test('validateCollection accepts the repository seven-skill layout', () => {
     'ae-frontend',
     'ae-grill',
     'ae-integration-test',
+    'ae-spec',
     'ae-unit-test',
   ])
 })
@@ -129,7 +130,7 @@ test('validateCollection rejects an incomplete or extra skill set', () => {
     cpSync(join(skillsRoot, 'ae-grill'), join(temp, 'ae-grill'), { recursive: true })
     const result = validateCollection(temp)
     assert.equal(result.status, 'failed')
-    assert.ok(result.errors.some((error) => /exactly the seven approved skills/i.test(error)), result.errors.join('\n'))
+    assert.ok(result.errors.some((error) => /exactly the eight approved skills/i.test(error)), result.errors.join('\n'))
   } finally {
     rmSync(temp, { recursive: true, force: true })
   }

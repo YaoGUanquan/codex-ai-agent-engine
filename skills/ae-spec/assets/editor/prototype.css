@@ -1,0 +1,51 @@
+:root { font-family: Inter, system-ui, "Microsoft YaHei", sans-serif; color: #173045; background: #e8eef3; color-scheme: light; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+[hidden] { display: none !important; }
+button, input, select, textarea { font: inherit; }
+button { color: #173045; background: white; padding: .4em .7em; border: 1px solid #aebec9; border-radius: 6px; cursor: pointer; }
+button:focus-visible, [role="button"]:focus-visible { outline: 3px solid #f2a344; outline-offset: 2px; }
+button:disabled { cursor: default; opacity: .5; }
+input:not([type="checkbox"]):not([type="radio"]), select, textarea { max-width: 100%; color: inherit; border: 1px solid #aebec9; border-radius: 5px; padding: .4em; background: white; }
+.prototype-toolbar { display: flex; justify-content: space-between; align-items: center; gap: .5rem; padding: .6rem 1rem; background: #173045; color: white; }
+.prototype-toolbar nav { display: flex; gap: .4rem; flex-wrap: wrap; }
+.prototype-toolbar [aria-current="true"] { background: #d1f1eb; }
+.prototype-pages { position: relative; min-height: calc(100vh - 65px); }
+.prototype-page { position: relative; width: fit-content; max-width: 100%; margin: auto; background: white; overflow: auto; }
+.prototype-page h2[data-page-title] { margin: 0; padding: .55rem .85rem; font-size: 1rem; background: #f3f7f9; }
+.prototype-page[role="dialog"] { position: fixed; z-index: 2; max-height: 95vh; box-shadow: 0 0 0 100vmax #14243378; }
+.prototype-page[data-presentation="modal"] { top: 50%; left: 50%; transform: translate(-50%,-50%); }
+.prototype-page[data-presentation="left-drawer"] { left: 0; top: 0; bottom: 0; }
+.prototype-page[data-presentation="right-drawer"] { right: 0; top: 0; bottom: 0; }
+.prototype-close { position: absolute; right: .35rem; top: .25rem; z-index: 2; }
+.prototype-canvas { position: relative; overflow: hidden; background: white; }
+.prototype-element { position: absolute; overflow: hidden; }
+.prototype-hotspot { position: absolute; z-index: 1; background: transparent; border: 0; padding: 0; }
+.prototype-element h2, .prototype-element p { margin: .25em 0; }
+.prototype-element td, .prototype-element th { padding: .45em; border: 1px solid #d6e0e8; text-align: left; }
+.prototype-element table { width: 100%; border-collapse: collapse; }
+.prototype-element img, .prototype-element video { max-width: 100%; max-height: 100%; }
+.prototype-element audio { max-width: 100%; }
+.prototype-element details { padding: .25em; }
+.widget-toolbar, .widget-steps { display: flex; flex-wrap: wrap; gap: .4em; align-items: center; margin: 0; }
+.widget-steps, .widget-carousel { list-style: none; }
+.widget-side, .widget-shell aside { display: grid; align-content: start; gap: .3em; }
+.widget-shell { display: grid; grid-template-columns: 1fr 2fr; gap: .4em; margin-top: .5em; }
+.widget-grid, .widget-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .4em; }
+.widget-fields label { display: grid; }
+.widget-stat b, .widget-stat small { display: block; }
+.widget-stat b, .widget-clock, .widget-icon { font-size: 1.55em; }
+.widget-code { font-size: 3em; }
+.widget-tag, .widget-avatar { display: inline-block; padding: .3em .55em; border-radius: 100px; background: #d4efe9; }
+.widget-alert, .widget-rule, .widget-dialog, .widget-empty { padding: .5em; border: 1px solid #c4d8df; background: #f0f7f7; }
+.widget-calendar { display: grid; grid-template-columns: repeat(7,1fr); gap: .2em; }
+.widget-shape, .widget-border, .widget-glow, .widget-ellipse { height: 100%; border: 2px solid #217d74; border-radius: 4px; }
+.widget-shape { background: #a3d5cb; }
+.widget-ellipse { border-radius: 50%; }
+.widget-glow { box-shadow: inset 0 0 16px #217d74; }
+.widget-screen-title { background: #173045; color: white; text-align: center; padding: .4em; }
+.widget-media { background: #20384a; color: white; display: grid; place-items: center; min-height: 48px; height: 100%; }
+.widget-carousel { display: flex; overflow: auto; height: 100%; scroll-snap-type: x mandatory; }
+.widget-carousel article { min-width: 100%; display: grid; place-items: center; scroll-snap-align: start; background: #e1eeef; }
+[data-signature] canvas { display: block; width: 100%; height: 75%; background: #f5f7f9; touch-action: none; border-bottom: 1px solid #7a8994; }
+[data-signature] { height: 100%; }

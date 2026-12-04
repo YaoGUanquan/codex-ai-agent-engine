@@ -4,10 +4,10 @@
 ## 项目画像
 
 - 项目：ai-agent-engine-codex
-- 描述：七个可独立复制的 Codex / Agent Skills 工程技能，参考 https://gitee.com/jiangqiang1996/ai-agent-engine（独立实现）。
+- 描述：八个可独立复制的 Codex / Agent Skills 工程技能，参考 https://gitee.com/jiangqiang1996/ai-agent-engine（独立实现）。
 - 检测信号：
 - Node.js package.json（`type: module`）
-- `skills/` 下恰好 7 个 `ae-*` 技能
+- `skills/` 下恰好 8 个 `ae-*` 技能
 - `tools/` 校验入口
 - README.md / README.en.md
 - 重要路径：
