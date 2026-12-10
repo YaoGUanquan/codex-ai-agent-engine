@@ -87,7 +87,15 @@ try {
   const { chromium } = require('playwright')
   browser = await chromium.launch({ channel: process.env.PROTOTYPE_CHROMIUM_CHANNEL, headless: true })
   const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } })
+  page.on('pageerror', error => console.error('Editor error:', error))
+  page.on('response', response => {
+    if (!response.ok() && response.status() >= 400) console.error(response.status(), response.url())
+  })
+  const workspaceResponse = page.waitForResponse(response => response.url().endsWith('/prototype-api/workspace'), { timeout: 15_000 })
+  workspaceResponse.catch(() => {})
   await page.goto(address)
+  const loaded = await workspaceResponse
+  assert.ok(loaded.ok(), 'Editor workspace request failed: ' + await loaded.text())
   await waitSaved(page)
   const stale = await browser.newPage()
   await stale.goto(address)
