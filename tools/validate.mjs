@@ -18,6 +18,9 @@ const editorDependencies = {
   'assets/editor/core/workspace.mjs': ['qrcode-generator'],
   'assets/editor/scripts/export.mjs': ['fflate', 'playwright'],
 }
+const lintDependencies = {
+  'assets/lint/eslint/eslint.config.mjs': ['@typescript-eslint/parser', 'vue-eslint-parser'],
+}
 const scriptExtensions = new Set(['.mjs', '.js', '.cjs'])
 const legacy = /plugins[\\/]ai-agent-engine-codex|\.codex-plugin|\.mcp\.json|\.ae-source|(?:scripts[\\/])?ae-tools\.mjs|AE_RUNTIME_ROOT|resolve-runtime-entry|docs[\\/]08-ai-memory|docs[\\/]ae[\\/](?:gates|plans|evidence)|(?:install|update)-(?:project|global)\.mjs/i
 const hostSyntax = /\$ARGUMENTS\b|\bsubagent_type\b|\bAskUserQuestion\b|\bspawn_agent\b|\brequest_user_input\b|\bmodel:\s*\S+|[.]codex[\\/]|[.]claude[\\/]|\b(?:gpt-\d|claude-\d|gemini-\d)|(?:\b[A-Za-z]:[\\/]|~\/|\/Users\/|\/home\/)/
@@ -122,7 +125,8 @@ export function validateSkill(root) {
             const target = match[1]
             if (target.startsWith('.')) localTarget(skillRoot, file, target)
             else if (!builtinModules.includes(target.replace(/^node:/, ''))
-              && !(name === 'ae-spec' && editorDependencies[label.replace(/\\/g, '/')]?.includes(target))) throw new Error(`Non-local script dependency: ${target}`)
+              && !(name === 'ae-spec' && editorDependencies[label.replace(/\\/g, '/')]?.includes(target))
+              && !(name === 'ae-frontend' && lintDependencies[label.replace(/\\/g, '/')]?.includes(target))) throw new Error(`Non-local script dependency: ${target}`)
           }
           if (/\b(?:import|require)\s*\(\s*[^'"\s]/.test(text)) throw new Error('Dynamic script dependencies cannot be verified')
         }

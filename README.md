@@ -92,6 +92,18 @@ $ae-e2e-suite 整理项目的端到端测试套件和持续集成配置。
 
 请说明预期结果、修改范围，以及可用的测试环境。涉及外部服务、数据库或浏览器的任务，需要相应环境和权限才能完成验证。
 
+点名 `$ae-frontend` 或 `$ae-backend` 开发、修复代码时，交付前默认检查本次改动，无需另提 Lint。先运行项目命令，按文件或模块补齐缺少的规则；C# 使用项目启用的 Roslyn 分析器。纯文档修改跳过代码 Lint。
+
+```text
+$ae-backend 检查 src/main/java 的 Java 嵌套与复杂度。
+$ae-backend 检查本模块的 Python、Go 或 Rust 代码。
+$ae-frontend 检查 src 中 JavaScript、TypeScript 和 Vue 脚本的嵌套与复杂度。
+```
+
+命令、依赖和自定义配置见 [后端 Lint](skills/ae-backend/references/lint.md) 和 [前端 Lint](skills/ae-frontend/references/lint.md)。后端开发默认按模块应用 [对应语言的开发检查](skills/ae-backend/references/languages.md)。
+
+新版发布后，新安装会取得该来源提供的规则。通过标准 CLI 从可更新来源安装的用户，在相应作用域执行 `npx skills update -p`（项目）或 `npx skills update -g`（全局），核对已安装技能目录并在新会话点名技能。固定旧版本时先更新版本引用。本地路径来源可重新执行原安装命令，手动复制的安装需重新同步整个技能目录，个人外置配置由使用者对照新版合并。构建或 CI 需要在项目中另行接入。
+
 ## 常见问题
 
 ### 这是一个完整应用或 Codex 插件吗？

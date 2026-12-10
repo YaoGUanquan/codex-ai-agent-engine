@@ -66,6 +66,10 @@ See [INSTALL.md](INSTALL.md) for install, migration, and removal detail.
 
 No PPT, TTS, SSH ops, standalone code-review entry, config center, or generic runtime platform. Skill text must not reference other skill names, sibling directories, a central dispatcher, or repository `tools/`.
 
+Calling `$ae-backend` or `$ae-frontend` for a code change runs the project's checks and supplements missing rules on affected sources. Documentation-only changes skip code lint. C# uses the project's enabled Roslyn analyzers. See the [backend](skills/ae-backend/references/lint.md) and [frontend](skills/ae-frontend/references/lint.md) instructions and [language-specific checks](skills/ae-backend/references/languages.md).
+
+After publication, update a tracked installation with `npx skills update -p` (project) or `-g` (global), check the installed files and invoke the skill in a fresh session. Update pinned references first. Reinstall local path sources, recopy manually installed folders in full, and merge personal external configurations separately. Project build and CI integration is opt-in.
+
 ## Migrating From The Old Plugin
 
 Earlier releases shipped a Codex plugin (`plugins/ai-agent-engine-codex`) plus install/update scripts and optional implicit tiers. From `0.5.0` this is a standalone skill set:
