@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { spawn, spawnSync } from 'node:child_process'
-import { mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve, sep } from 'node:path'
@@ -10,8 +10,10 @@ import { stripVTControlCharacters } from 'node:util'
 
 const repo = fileURLToPath(new URL('..', import.meta.url))
 const provided = process.env.PROTOTYPE_TEST_WORKSPACE
-const runTemp = provided ? null : mkdtempSync(join(tmpdir(), 'prototype-browser-smoke-'))
-const root = provided ? resolve(provided) : join(runTemp, 'ae', 'spec', 'smoke')
+// Vite compares module paths with the workspace path on Windows. Start from the
+// real path so aliases and case differences in the runner's temp path agree.
+const runTemp = provided ? null : mkdtempSync(join(realpathSync(process.env.RUNNER_TEMP ?? tmpdir()), 'prototype-browser-smoke-'))
+const root = provided ? realpathSync(provided) : join(runTemp, 'ae', 'spec', 'smoke')
 let server, browser
 
 function node(args, { cwd = root, success = true } = {}) {
