@@ -64,6 +64,10 @@ function validate(manifest) {
       || (check.timeoutMs != null && (!Number.isInteger(check.timeoutMs) || check.timeoutMs < 1 || check.timeoutMs > 600_000))) {
       throw Error('Invalid check entry')
     }
+    if (check.lintScope !== undefined && (typeof check.lintScope !== 'string' || !check.lintScope.trim()
+      || check.kind === 'test' || (check.kind === 'blocked' && (typeof check.detail !== 'string' || !check.detail.trim())))) {
+      throw Error('Lint checks require a scope and blocked lint checks require a reason')
+    }
     ids.add(check.id)
   }
 }
@@ -104,6 +108,11 @@ function counts(format, value) {
 
 function runCheck(root, evidence, check) {
   const entry = { id: check.id, kind: check.kind, required: check.required, exitCode: null, counts: null }
+  if (check.lintScope) {
+    entry.lint = check.kind === 'blocked'
+      ? { scope: check.lintScope, detail: check.detail }
+      : { scope: check.lintScope, cwd: check.cwd ?? '.', command: check.command, args: check.args }
+  }
   const finish = (status, reason, category = null) => ({ ...entry, status, reason, category })
   if (check.kind === 'blocked') return finish('blocked', 'prerequisite', check.category ?? 'environment')
   const cwd = within(root, check.cwd ?? '.')
