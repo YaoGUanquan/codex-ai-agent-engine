@@ -4,7 +4,7 @@
 
 安装后，在对话中明确点名所需技能即可使用。例如：`$ae-backend 排查订单重复创建问题`。
 
-**开发中版本 `0.6.0`** · [English](README.en.md) · [安装与迁移](INSTALL.zh-CN.md) · [更新记录](CHANGELOG.md)
+**当前版本 `0.6.0`** · [English](README.en.md) · [安装与迁移](INSTALL.zh-CN.md) · [更新记录](CHANGELOG.md)
 
 ## 功能介绍
 
@@ -160,7 +160,8 @@ docs/         公开模板、参考资料和发布清单
 
 ## 最近更新
 
-### 0.6.0（2026-12-04）
+### 0.6.0（2026-12-10）
+- 前后端开发默认运行 Lint，按项目配置补跑缺项，并记录命令与范围。新增 Java 的 EmptyCatchBlock，以及 JavaScript、TypeScript 和 Vue 的 no-unsafe-finally。
 
 - 新增 `ae-spec`，支持可编辑原型、批注、修订确认和离线交付，内置 82 个组件与图表。
 - 六个开发和测试技能分别提供交付门槛。Java 测试技能新增 Spring Boot 项目画像。
