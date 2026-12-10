@@ -27,6 +27,12 @@
 - `npm run check:smoke` — `node tools/check-smoke.mjs`
 - `npm run check:all` — `npm test && npm run check && npm run check:smoke`
 
+## Lint
+
+- 修改代码后运行 `npm run check`。语法检查实现在 `tools/check-syntax.mjs`，本地与 CI 使用同一命令。
+- 结构规则与配置示例见 [后端多语言 Lint](skills/ae-backend/references/lint.md) 和 [JavaScript、TypeScript、Vue ESLint](skills/ae-frontend/references/lint.md)。配置新规则时用合规和违规样例验证退出状态与报错规则。
+- 人工审查重复查库和多次遍历，合适时执行批量读取并复用结果。按是否要保序、去重和按键查找选择列表、集合或映射。涉及 SQL 时按交付要求附上实际语句或带参数的模板。
+
 ## 项目规则
 
 - 技能修改以根目录 `skills/<name>/` 为唯一源；不要再创建 `plugins/`、`.ae-source` 或第二份技能树。

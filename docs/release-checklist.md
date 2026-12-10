@@ -36,6 +36,10 @@ git diff --check
 npx skills add YaoGUanquan/codex-ai-agent-engine -l
 ```
 
+When changing default lint behavior, install each affected skill alone in a clean project. Install the previous snapshot from an updatable test source, run the violating fixtures, switch that same source to the candidate, and run `npx skills update -p`. Compare installed files and run the same fixtures again. Exercise a project with complete, partial and disabled rules, an ignored file, and a missing tool. In a fresh host session, request an ordinary fix by skill name without mentioning lint. Retain the command, scanned scope, diagnostic and rerun report for both skills.
+
+The host trial follows the verification guidance in the [Claude Code practices](https://code.claude.com/docs/en/best-practices) and [Codex practices](https://developers.openai.com/codex/learn/best-practices/). The language rules and thresholds are documented in the individual skills.
+
 5. CI matrix:
 
 - Keep Windows / Linux / macOS and Node 20 / 22 jobs.

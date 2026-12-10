@@ -2,7 +2,7 @@
 name: ae-backend
 description: 用户明确要求 ae-backend 或 AE 后端时，实现或修复服务、接口、权限和数据访问。Use when explicitly asked for ae-backend or AE backend development and root-cause fixes.
 license: GPL-2.0-only
-compatibility: Markdown only; uses the target project's backend language, dependencies and test framework.
+compatibility: Uses the target project's backend toolchain. Bundled lint runners require Node.js 20+ and the matching language tools.
 ---
 
 # 后端实现与修复
@@ -14,6 +14,8 @@ compatibility: Markdown only; uses the target project's backend language, depend
 
 显式模式优先；否则从请求和当前实现判断。沿用已有授权和验收标准，不因调用技能自动扩展为全流程。
 
+用户只要求运行或配置 Lint 时，查找项目现有的检查入口，按 [后端 Lint](references/lint.md) 只处理此次请求的语言和目录。
+
 宿主支持且符合用户指令时，可在当前任务范围内使用原生子代理。简单任务直接完成，独立子任务可并行；同一文件或共享资源上的冲突写入串行处理。主代理负责协调、整合结果和最终验收；委派不扩大授权范围。
 
 ## 实施
@@ -23,8 +25,9 @@ compatibility: Markdown only; uses the target project's backend language, depend
 3. 修复沿调用链核验现象和根因，区分代码、配置、数据与外部依赖；没有证据时保留假设状态。
 4. 实现时复用现有分层与错误处理。优先移出循环内的重复查询和遍历。用提前返回处理边界，用清晰的分支表达业务状态，保留权限和事务检查。
    数据相关工作遵循 [数据与规模](references/data-and-scale.md)。生成或修改 SQL 后，交付前按确认的数据库引擎和数据规模审查，包括关键 ORM 查询、索引和批量写入。
+   根据受影响的代码、模块依赖和构建配置，应用 [对应语言的开发检查](references/languages.md)。
 5. 必要时同步调用方、契约及回归测试，不静默更改分页、总数、权限、同步完成或事务语义。
-6. 从聚焦测试开始，按影响范围运行项目已有编译和检查。失败区分产品、测试、规格、环境原因，不改期望值迎合错误实现。
+6. 从聚焦测试开始，按影响范围编译。`dev` 和 `fix` 只要修改代码，交付前默认运行 [后端 Lint](references/lint.md)。先运行项目命令，再按本次文件或模块的有效规则补齐缺项，保留项目阈值、关闭和排除设置。只改文档时跳过代码 Lint。
 7. 输出变更、契约影响、真实验证结果和剩余迁移或运行风险。普通小改动直接在会话中说明，不强制生成流程文件。
 
 ## 验证与授权

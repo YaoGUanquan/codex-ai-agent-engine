@@ -1,0 +1,21 @@
+version: "2"
+
+run:
+  modules-download-mode: readonly
+  relative-path-mode: gomod
+
+linters:
+  default: none
+  enable:
+    - bodyclose
+    - gocyclo
+    - nestif
+  settings:
+    gocyclo:
+      min-complexity: 15
+    nestif:
+      min-complexity: 5
+
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0

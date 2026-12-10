@@ -2,7 +2,7 @@
 name: ae-frontend
 description: 用户明确要求 ae-frontend 或 AE 前端时，开发页面与交互，或定位修复布局、状态及接口联调问题。Use when explicitly asked for ae-frontend or AE frontend development and fixes.
 license: GPL-2.0-only
-compatibility: Markdown only; uses the target project's frontend stack, checks and available browser capabilities.
+compatibility: Uses the project's frontend stack and available browser capabilities. Standalone lint requires Node.js and npm.
 ---
 
 # 前端实现与修复
@@ -15,6 +15,8 @@ compatibility: Markdown only; uses the target project's frontend stack, checks a
 | `mode=fix` | 已有行为报错或视觉异常；先复现和定位根因，再做必要修复，不夹带新功能 |
 
 用户指定模式时以其为准；未指定时从请求和仓库判断。混合请求先恢复受影响行为，再实现已请求的增量；关键意图仍不明确时才提问。
+
+`dev` 和 `fix` 只要修改代码，交付前默认运行 [前端 Lint](references/lint.md)。先运行项目命令，再按本次文件的有效规则补齐缺项，保留项目阈值、关闭和排除设置。只改文档时跳过代码 Lint。
 
 ## 实施
 

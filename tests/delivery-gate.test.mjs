@@ -23,6 +23,19 @@ test('all six skill copies implement the same gate contract without cross-skill 
   }
 })
 
+test('lint reports keep the actual invocation, scope and missing prerequisite', t => {
+  const { set, run } = fixture(t)
+  const invocation = { command: process.execPath, args: ['--version'] }
+  set([
+    { id: 'tool', kind: 'command', required: true, lintScope: 'runtime', ...invocation },
+    { id: 'analyzer', kind: 'blocked', required: true, lintScope: 'app.cs', detail: 'missing SDK' },
+  ])
+  const report = run()
+  assert.equal(report.status, 'blocked')
+  assert.deepEqual(report.checks[0].lint, { scope: 'runtime', cwd: '.', ...invocation })
+  assert.deepEqual(report.checks[1].lint, { scope: 'app.cs', detail: 'missing SDK' })
+})
+
 test('Node check counts actual cases and fails on filtered or empty runs despite Node success', t => {
   const { set, run, write } = fixture(t)
   write('unit.test.mjs', "import test from 'node:test'; test('real case', () => {})\n")

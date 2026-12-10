@@ -1,0 +1,5 @@
+Checks: '-*,readability-function-cognitive-complexity,readability-function-size'
+WarningsAsErrors: 'readability-function-cognitive-complexity,readability-function-size'
+CheckOptions:
+  readability-function-cognitive-complexity.Threshold: '15'
+  readability-function-size.NestingThreshold: '4'

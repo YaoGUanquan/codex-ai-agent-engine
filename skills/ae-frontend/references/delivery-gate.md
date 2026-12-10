@@ -1,5 +1,11 @@
 # 交付检查
 
+修改代码时，将项目 Lint 命令和每次补跑列为必跑的 `command`，用 `lintScope` 写明文件或模块及检查规则。门禁将该范围、cwd、命令、参数及执行结果保存在 gate-report.json。命令参数仅放可公开的路径和选项。新违规修复后复跑，历史诊断以改前样例或差异为依据单列。工具缺失、解析不兼容、预期文件漏扫时，用 `blocked` 记录必跑项，并在 `detail` 中说明具体原因。例如：
+
+```json
+{"id":"module-lint","kind":"blocked","required":true,"lintScope":"src（项目规则）","detail":"缺少项目锁定的分析器"}
+```
+
 在目标项目证明检查使用隔离资源后，用现有 runner 编写本次 manifest。前置条件缺失时，把必跑项的 kind 设为 blocked，继续独立检查。
 
 ```json
