@@ -9,6 +9,7 @@ npm install
 npm test
 npm run check
 npm run check:smoke
+npm run check:lint
 git diff --check
 ```
 
@@ -38,7 +39,9 @@ npx skills add YaoGUanquan/codex-ai-agent-engine -l
 
 When changing default lint behavior, install each affected skill alone in a clean project. Install the previous snapshot from an updatable test source, run the violating fixtures, switch that same source to the candidate, and run `npx skills update -p`. Compare installed files and run the same fixtures again. Exercise a project with complete, partial and disabled rules, an ignored file, and a missing tool. In a fresh host session, request an ordinary fix by skill name without mentioning lint. Retain the command, scanned scope, diagnostic and rerun report for both skills.
 
-The host trial follows the verification guidance in the [Claude Code practices](https://code.claude.com/docs/en/best-practices) and [Codex practices](https://developers.openai.com/codex/learn/best-practices/). The language rules and thresholds are documented in the individual skills.
+For instruction changes, compare no skill, the previous snapshot and the candidate on identical synthetic tasks in fresh sessions. Keep the host, model and reasoning effort fixed. Verify which skill was actually read, inspect the diff, run independent assertions, and record unexpected writes, repeated commands, time, and available token counts. Separate blocked runs from completed ones and recheck anomalous results. A correct answer alone does not establish that the host ran the skill or verified the change.
+
+The host trial follows the verification guidance in the [Claude Code practices](https://code.claude.com/docs/en/best-practices), [Codex practices](https://developers.openai.com/codex/learn/best-practices/) and [OpenAI skill evaluations](https://developers.openai.com/blog/eval-skills/). The language rules and thresholds are documented in the individual skills.
 
 5. CI matrix:
 

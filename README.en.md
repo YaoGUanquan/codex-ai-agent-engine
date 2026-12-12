@@ -56,7 +56,7 @@ See [INSTALL.md](INSTALL.md) for install, migration, and removal detail.
 | Skill | Purpose |
 | --- | --- |
 | `ae-spec` | Editable Vue prototype, annotations, and offline delivery after revision approval |
-| `ae-grill` | Requirements and design questioning: inspect the repo first, one key decision at a time, with a recommendation and rationale; default output is session consensus only |
+| `ae-grill` | Clarify requirements and design decisions. Group independent questions; ask separately when answers depend on each other or the user requests it. |
 | `ae-frontend` | Frontend design, pages, and interaction; `mode=dev\|fix` |
 | `ae-backend` | Backend implementation and root-cause fixes; `mode=dev\|fix`; keeps auth, contracts, transactions, and data-scale constraints |
 | `ae-unit-test` | Generate and run unit tests with the project's existing framework; triage failures |
@@ -66,7 +66,11 @@ See [INSTALL.md](INSTALL.md) for install, migration, and removal detail.
 
 No PPT, TTS, SSH ops, standalone code-review entry, config center, or generic runtime platform. Skill text must not reference other skill names, sibling directories, a central dispatcher, or repository `tools/`.
 
-Calling `$ae-backend` or `$ae-frontend` for a code change runs the project's checks and supplements missing rules on affected sources. Documentation-only changes skip code lint. C# uses the project's enabled Roslyn analyzers. See the [backend](skills/ae-backend/references/lint.md) and [frontend](skills/ae-frontend/references/lint.md) instructions and [language-specific checks](skills/ae-backend/references/languages.md).
+### Verification and delivery
+
+Development and test skills normally report checks in the conversation. Use `gate-report.json` for changes to cross-module contracts, permissions or persistence behavior, or when the user or project requires a gate. Test-only requests leave code intact. Read-only analysis does not create a report by default. Revisit the same root cause when evidence, approach or environment changes; stop and explain the blocker when no further progress is possible.
+
+Calling `$ae-backend` or `$ae-frontend` for a code change runs project checks and supplements missing rules on affected sources. Project thresholds, disabled rules and exclusions take precedence. Frontend files with the same missing rules are checked together. Java allows two nested `for` loops by default and flags a third; review repeated lookups and queries separately. Documentation-only changes skip code lint. C# uses the project's enabled Roslyn analyzers. See the [backend](skills/ae-backend/references/lint.md) and [frontend](skills/ae-frontend/references/lint.md) instructions and [language-specific checks](skills/ae-backend/references/languages.md).
 
 After publication, update a tracked installation with `npx skills update -p` (project) or `-g` (global), check the installed files and invoke the skill in a fresh session. Update pinned references first. Reinstall local path sources, recopy manually installed folders in full, and merge personal external configurations separately. Project build and CI integration is opt-in.
 
@@ -102,9 +106,10 @@ npm install
 npm test
 npm run check
 npm run check:smoke
+npm run check:lint
 ```
 
-`check` covers syntax, skill frontmatter/closure, retired-path residue, release-note window, and public-content boundaries. Process notes and project memory stay outside this public repository.
+`check` covers syntax, skill frontmatter/closure, retired-path residue, release-note window, and public-content boundaries. `check:lint` runs ESLint and Checkstyle in temporary projects and requires [a supported Node.js version](skills/ae-frontend/references/lint.md), npm, JDK 11+, Maven and dependency access or a populated cache. Process notes and project memory stay outside this public repository.
 
 ## Version Updates
 
