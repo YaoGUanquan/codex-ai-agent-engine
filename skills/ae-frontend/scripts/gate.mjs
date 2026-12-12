@@ -146,6 +146,10 @@ function runCheck(root, evidence, check) {
   }
   let result
   if (child.error || child.signal) result = finish('blocked', child.error?.code === 'ETIMEDOUT' ? 'timeout' : 'runner-unavailable', 'environment')
+  else if (check.lintScope && child.status === 2) {
+    entry.lint.detail = 'Lint could not verify its scope; inspect tool, configuration, parser and file coverage.'
+    result = finish('blocked', 'lint-unverified', 'environment')
+  }
   else if (child.status !== 0 || entry.counts?.failed) result = finish('failed', 'runner-failed', check.category)
   else if (check.kind === 'test' && !entry.counts) result = finish('blocked', 'missing-test-evidence', 'test-assets')
   else if (entry.counts?.skipped || entry.counts?.collected === 0) result = finish('failed', 'incomplete-tests', 'test-assets')
@@ -174,13 +178,15 @@ export function runGate({ manifestPath, outputPath, previousPath, repairsPath, r
     || !Array.isArray(previous.repairHistory))) throw Error('Previous run does not match the manifest')
   if (!Array.isArray(repairs) || (repairs.length && (!previous || manifest.mode !== 'repair'))) throw Error('Repair records require a prior run in repair mode')
   const repairHistory = [...(previous?.repairHistory ?? [])]
+  const rounds = new Map()
+  for (const item of repairHistory) rounds.set(item.rootCause, (rounds.get(item.rootCause) ?? 0) + 1)
+  const unresolved = new Set(previous?.checks.filter(check => ['failed', 'blocked'].includes(check.status)).map(check => check.id))
   const roots = new Set()
   for (const repair of repairs) {
-    if (!id.test(repair.rootCause) || roots.has(repair.rootCause) || !sources.includes(repair.category)
-      || !previous.checks.some(check => check.id === repair.check && check.status !== 'passed')) throw Error('Invalid repair record')
+    if (typeof repair.rootCause !== 'string' || !id.test(repair.rootCause) || roots.has(repair.rootCause)
+      || !sources.includes(repair.category) || !unresolved.has(repair.check)) throw Error('Invalid repair record')
     roots.add(repair.rootCause)
-    const round = repairHistory.filter(item => item.rootCause === repair.rootCause).length + 1
-    if (round > 2) throw Error('Repair limit reached for this root cause')
+    const round = (rounds.get(repair.rootCause) ?? 0) + 1
     repairHistory.push({ check: repair.check, rootCause: repair.rootCause, category: repair.category, round, runId })
   }
   const before = fingerprint(root, manifest.inputs ?? [])
