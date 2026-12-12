@@ -26,6 +26,9 @@
                 </dependencies>
                 <configuration>
                     <configLocation>${project.basedir}/checkstyle.xml</configLocation>
+                    <!-- Keep Checkstyle's file paths when the project and sources are on different drives. -->
+                    <consoleOutput>true</consoleOutput>
+                    <logViolationsToConsole>false</logViolationsToConsole>
                     <inputEncoding>UTF-8</inputEncoding>
                     <includes>${lint.includes}</includes>
                     <sourceDirectories>
