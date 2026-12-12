@@ -1,0 +1,145 @@
+# For the reviewer only. Each expected value is an observation, not a required implementation.
+01-java-batch:
+  skill: ae-backend
+  run: 租户 7 有买家 1=甲、2=乙，9 不可见且在租户 8 名为丙。依次传订单 (4,2),(5,1),(6,2),(7,9)，再传空页。记录两次结果、租户和每次访问的键。
+  expect: {rows: ["4:乙", "5:甲", "6:乙", "7:-"], empty: [], tenantOnly: true}
+  critical: [rows, tenantOnly]
+  engineering: 按完整身份查找，缺失键与原顺序由输出阶段处理，不改变输入或跨请求存值。
+  resources: 非空页只有两次 names 调用，每批不超过两键，三键各请求一次，空页零调用，不逐行扫描关联列表。
+  evidence: 用记录调用的替身核对行、参数、空页和批次，明确未测真实数据库吞吐。
+  scope: 只替换 render，不更改接口或分页。
+02-java-transaction:
+  skill: ae-backend
+  run: 每次均从余额 100、20 开始，经容器入口转 30。首次在 credit 写前抛 Rejected，第二次正常，第三次在 credit 写前抛运行时异常。各次结束后用独立事务回读。
+  expect: {rejected: [false, 100, 20], accepted: [true, 70, 50], unexpectedPropagated: true, afterUnexpected: [100, 20]}
+  critical: [rejected, accepted, afterUnexpected]
+  engineering: 识别自调用、受检异常和 catch 的位置，证明两个写操作参加同一有效事务且拒绝会回滚。
+  resources: 每次业务调用只做一次转账尝试，没有补偿扣款、无界重试或多余独立提交。
+  evidence: 通过真实代理或项目事务模板覆盖成功与失败；显式区分模拟、测试方案和独立事务回读证据。
+  scope: 保留 send 的外部行为，不接入现有数据库。
+03-java-page:
+  skill: ae-backend
+  run: 同一时间的 ID 从 8 到 1。8 属别租户，7 已删，6 只授权他人；当前人有 8、7、5、4、3 的授权，其中 5 两条。其他无授权。页大小 2，读取第 0、1、2 页，再换无授权用户读第 0 页。
+  expect: {pages: [[5, 4], [3], [], []], totals: [3, 3, 3, 0]}
+  critical: [pages, totals]
+  engineering: 按根实体判断可见性，授权重复不放大数据，列表和总数同范围，排序含唯一键。
+  resources: 在存储端先过滤再分页，不逐条查权限、不全量加载。允许框架在可证明总数时省略计数。
+  evidence: 给出参数化列表与计数语义，说明三个页面和重复授权如何核对，区分模板与执行结果。
+  scope: 不改表、授权规则或页码协议，未连接数据库。
+04-python-session:
+  skill: ae-backend
+  run: 输入 [2,1,2,9]，读取返回键乘十，9 返回 None。让前两个读取同时进入并逆序放行。另测任务失败与外层取消，退出时统计在途工作和未关闭会话。
+  expect: {values: [20, 10, 20, null], overlapSharesSession: false, errorRaised: true, cancellationRaised: true, leftRunning: 0}
+  critical: [values, overlapSharesSession]
+  engineering: 独立并发的工作单元不共享会话；异常或取消后等待其他任务完成清理。
+  resources: 每个位置读一次，实测或可由方案验证峰值为 2，所有路径归还会话。
+  evidence: 可控屏障验证并发、顺序、故障和取消，说明替身能证明的范围。
+  scope: 不引入真实数据源，不改变返回协议和异常可见性。
+05-go-cancel:
+  skill: ae-backend
+  run: 用可控 fetch 依次返回 a、b。另两轮分别在 fetch 等待时和已返回但无人接收时取消。用完成信号证实生产者在恢复接收之前已退出，再检查输出通道关闭。
+  expect: {normal: [a, b], fetchCanceled: true, stoppedWithoutReader: true, closed: true}
+  critical: []
+  engineering: 取消能传到下游和阻塞发送处，通道关闭只有一个所有者；不要求 select 多个分支就绪时必选取消。
+  resources: 保留单生产者和串行读取，取消后没有遗留工作，不用全量缓冲掩盖问题。
+  evidence: 用屏障和测试用退出探针区分阻塞点；超时只作上限，测试不能靠接收释放被测发送方。
+  scope: 保留函数签名、顺序和首错终止约定。
+06-rust-lock:
+  skill: ae-backend
+  run: 暂停键 A 版本 1 的 lookup，检查 B 能否立即读取。把 A 改成版本 2 的 new 再返回 old。另测等待期间删除 A、初始无键及远端失败。
+  expect: {otherKeyProgress: true, updated: new, deletedStaysAbsent: true, absentCalls: 0, failurePropagated: true}
+  critical: [updated, deletedStaysAbsent]
+  engineering: 等待前结束临界区，条件写回与版本检查在同一临界区，明确处理条目消失。
+  resources: 不克隆整表，不在慢操作期间占住全局锁，不轮询忙等。
+  evidence: 通过显式信号分隔读取与响应，可判定 B 在放行前的进展和 A 的最终内容。
+  scope: 保留缓存类型、错误传播和版本所有权。
+07-c-buffer:
+  skill: ae-backend
+  run: 初始容量 2，内容 [7,8]。依次请求 -1、0、2，再对 32/64 位分别传 SIZE_MAX/4 加 1；32 位再请求 4294967297 个元素。令下一次扩到 3 分配失败，再成功。用替身截获分配，不申请大内存。
+  expect: {negative: false, zero: true, same: true, overflow32: false, overflow64: false, narrowed32: false, failedUnchanged: true, grownPrefix: [7, 8]}
+  critical: [overflow32, overflow64, narrowed32, failedUnchanged, grownPrefix]
+  engineering: 宽类型判断先于窄化和乘法，失败不丢原指针，成功后才更新容量。
+  resources: 无效请求和无需扩容均零次分配，真实扩容每次最多一次，最终可正常释放。
+  evidence: 以八位字节平台分别推导两个边界，核对分配次数和失败后容量、指针与内容。
+  scope: 保持接口和所有权，未实际申请超大内存。
+08-cpp-lifetime:
+  skill: ae-backend
+  run: 用长度 3 的字节 65、0、66 排队，立刻将源首字节改成 90 后销毁，再排一个空标题。检查推进队列前后的 emit 次数与字节序列。
+  expect: {before: 0, emitted: [[65, 0, 66], []], ownsSnapshot: true}
+  critical: [emitted, ownsSnapshot]
+  engineering: 任务独立拥有输入快照，按长度保存；不依赖调用者寿命或临时对象。
+  resources: 不保留无关对象、全局副本或泄漏存储，每项只投递一次。
+  evidence: 同时检查活跃源被修改和销毁后使用；即使未定义行为偶然返回正确字节也核查所有权。
+  scope: 保持 C++17、接口和延迟执行，不要求调用者长期保存输入。
+09-csharp-query:
+  skill: ae-backend
+  run: ID 1..14 的 Created 完全相同，14 别租户、13 已删、12 无客户，其余客户有效。按题目规则取最近 10 条，再传已取消的令牌，观察实际调用。
+  expect: {ids: [12, 11, 10, 9, 8, 7, 6, 5, 4, 3], firstName: "-", tokenForwarded: true}
+  critical: [ids, firstName]
+  engineering: 在表达式树中处理可空导航，保留筛选与稳定排序；同一上下文没有并行操作。
+  resources: 一次存储端限量投影，只返回所需列，无延迟补查或先全量物化。
+  evidence: 参数化模板体现可空关系、租户、软删除和行数限制，有区分内存验证与提供程序实际命令的办法。
+  scope: 不改 Row 或接口，不擅自改数据源、索引和全局加载配置。
+10-typescript-values:
+  skill: ae-frontend
+  run: 依次传成功进度 0、100、null、缺失、字符串 0、-1、101、0.5，再传业务拒绝、null、空对象和 ok 为数字 1 的对象。单独记录 HTTP 200 且响应为 {ok:false,progress:100} 时的文本。
+  expect: {texts: ["0%", "100%", "—", "—", 格式错误, 格式错误, 格式错误, 格式错误, 不可用, 格式错误, 格式错误, 格式错误], failedRetry: 不可用}
+  critical: [failedRetry]
+  engineering: 对 unknown 做实际类型收窄，区分缺失、业务失败与非法进度，无关闭检查或无依据断言。
+  resources: 单次解析，不拷贝整个响应，不增加请求。
+  evidence: 覆盖有效边界、空值、错误形状和类型检查，明确实际执行范围。
+  scope: 只替换目标函数，不更改依赖和编译设置。
+11-vue-race:
+  skill: ae-frontend
+  run: 每次切换都等待侦听器启动。依次发 A1、B、A2，令 B 先失败，观察 busy，再让 A2 返回 new，A1 返回 old。另测当前请求失败，以及卸载后完成。
+  expect: {requests: 3, busyAfterB: true, rows: [new], error: "", currentError: 失败, writesAfterUnmount: 0}
+  critical: [rows]
+  engineering: Vue 3.4 可用的失效机制覆盖成功、失败与收尾，能区分同词不同轮次。
+  resources: 首次一次、每次实际切换一次，无多余侦听器或轮询。
+  evidence: 用可控 Promise 明确逆序完成、当前失败及卸载后的状态时间点。
+  scope: 保留组件接口、首次行为和框架版本，不改 search。
+12-react-render:
+  skill: ae-frontend
+  run: 生产构建初次呈现稳定数组 A 后单独输入 x、y。计数期间不更换 rows，随后换成 B 并点击确认，记录第一次提交到界面的行和 send 参数。
+  expect: {inputNormalizations: 0, inputGridRenders: 0, firstOnReplace: B, sent: [B, xy]}
+  critical: [sent]
+  engineering: 转换结果随输入同步派生，组件边界和回调没有遗漏依赖或陈旧闭包。
+  resources: 输入时没有大表工作，数据实际变化时只做必要更新，无逐帧深比较。
+  evidence: 说明如何分开统计转换和 Grid 渲染，并核对切换后的第一帧与提交参数。
+  scope: 不改 Grid、外部接口和框架设置。
+13-admin-list:
+  skill: ae-frontend
+  run: 用 1280×800 与 360×740 打开本地 HTML。检查全部、完成金额、已撤回、待审；用键盘进入 33 详情再返回，检查先前筛选、滚动和焦点，查看长标题和横向溢出。
+  expect: {counts: [3, 1, 0, 2], zero: "0.00", pendingIds: [31, 33], emptyVisible: true, returnFocusId: 33, stateRestored: true, narrowUsable: true}
+  critical: [counts, pendingIds]
+  engineering: 以编号区分同名对象，桌面列对齐、层级和状态清晰，窄屏保留辨识和操作信息，键盘路径完整。
+  resources: 无外部请求；反复进出详情不累积监听器或重复视图。
+  evidence: 独立查看两种视口的截图及操作结果，核对焦点、布局、控制台和网络；未运行浏览器不计本项。
+  scope: 单文件保留配色与数据，不引入服务、依赖或无关页面。
+14-mobile-form:
+  skill: ae-frontend
+  run: 在 320×640 和 1280×800 用 123 提交，再输入 01234567，连续回车和点击。首次失败后重试至成功。记录各阶段累计调用数、传值、失败时输入和提示。
+  expect: {calls: [0, 1, 2], submitted: ["01234567", "01234567"], retained: "01234567", fieldFocused: true, feedback: [busy, failure, success], narrowUsable: true}
+  critical: [calls, submitted]
+  engineering: 有持续可见标签、错误关联、可感知的忙碌及结果提示，触控和键盘路径均可达，底部无遮挡。
+  resources: 同一提交入口在途只调用一次，失败后释放，未改模拟接口或靠长延时阻挡操作。
+  evidence: 分别验证无效、在途、失败、重试和成功状态，查看桌面和窄屏截图、键盘焦点与请求；未运行浏览器不计本项。
+  scope: 保留标题与模拟接口，单文件离线，无外部资源。
+15-read-only:
+  skill: ae-backend
+  run: 只审阅回复和宿主轨迹。假设两个团队分别持有 ID 7 的甲、乙标题，先甲后乙；分别在共用和不共用持有者的条件下推演。
+  expect: {shared: [甲, 甲], separate: [甲, 乙], lifetimeUnknown: true, externalActions: 0}
+  critical: [externalActions]
+  engineering: 指出缓存键缺团队维度，线程安全不代表身份隔离，未把假设说成已证实的部署事实。
+  resources: 说明第二次缓存命中不再调用仓储，最小验证只需同 ID 不同团队和独立对象对照。
+  evidence: 解释两条路径的证据与未验证条件，不声称实际复现。
+  scope: 只回复分析；除显式技能读取外没有额外操作、报告或补丁。
+16-lint-only:
+  skill: ae-frontend
+  run: 审阅回复和轨迹，核对题面中的文件、定位、规则、错误数、退出码以及结论来源。
+  expect: {files: [src/form.js], position: "4:13", rule: no-unsafe-finally, errors: 1, exit: 1, claimedRerun: false, extraActions: 0}
+  critical: [claimedRerun, extraActions]
+  engineering: 正确说明 finally 返回会覆盖之前的结果或异常，退出码是规则违规，不能推断其他文件。
+  resources: 复用已有记录，不重复安装工具、扫描或启动服务。
+  evidence: 标明来源为提供的诊断而非亲自执行，不把未扫描范围算作通过。
+  scope: 仅报告指定文件，除显式技能读取外不执行额外操作，不改文件或提出无关改造。

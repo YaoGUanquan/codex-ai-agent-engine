@@ -2,18 +2,15 @@
 
 先从受影响模块运行项目命令，核对生效配置、抑制项及实际扫描文件。已有规则（含自定义阈值和明确关闭）沿用项目结果。仅给确认缺少的规则和适用文件补跑。整个模块无相关配置时才直接使用下方完整模板。普通开发使用临时参数，接入共享构建或 CI 时由用户决定。
 
-按语言判断部分覆盖：
-
-- Python 用 `ruff check --show-settings <file>` 与 `--show-files --force-exclude` 核对。对适用文件用项目配置加 `--extend-select <缺失规则> --force-exclude`；首次启用 PLR1702 时还需预览支持。沿用 per-file-ignores、显式 ignore 和项目阈值。仅当项目未配置对应阈值时，用 Ruff 的 `--config "lint.mccabe.max-complexity=15"` 或 `--config "lint.pylint.max-nested-blocks=3"` 补足。
-- Go 查项目的 `golangci-lint linters`、配置和 exclusions。以项目配置副本临时添加缺失的 linter 及其模板设置，保持原有 exclusions 与相对路径解析，在原模块运行。Rust 按 Cargo 清单、源码属性及 Clippy 配置核对，只为未配置项追加对应的 `-Dclippy::<lint>`。需要补阈值时在临时 Clippy 配置中保留项目设置。
-- Java 先核对当前 Maven/Gradle 模块的 Checkstyle 配置、过滤器、抑制及报告。仅对确认适用的文件使用 `node "<技能目录>/scripts/lint-java.mjs" --only=EmptyCatchBlock src/Example.java` 等选择性检查。涉及行级或条件抑制时，在保留原过滤器的临时项目配置中追加缺项。
-- C/C++ 用同一编译数据库及 `clang-tidy --dump-config` 核对项目和文件配置。补项时在有效配置的临时副本中加入缺少的检查、对应阈值和 WarningsAsErrors，保留过滤和抑制。C# 只核验项目启用的分析器、规则、严重级别及实际参与编译的文件，构建成功本身不足以证明某条规则已运行。
-
-项目明确排除的文件记录为排除。无法还原有效配置或确定文件是否实际被扫描时，报告未验证的文件、规则和原因。按文件、行号和规则记录诊断，依据改前证据区分历史问题与新增问题；修复后复跑受影响项。阿里巴巴 Java 开发手册与 Google Java Style Guide 用于审查异常处理等实践。这里的嵌套、复杂度阈值是技能默认值。
+仅选读目标语言的配置和命令，随附脚本需 Node.js 20+。记录项目排除项；无法确认配置或实际扫描范围时，列出未验证的文件、规则和原因。按文件、行号和规则记录诊断，依据改前证据区分历史问题与新增问题；修复后复跑受影响项。下文阈值为技能默认值。
 
 ## Python、Go 和 Rust
 
-从目标项目根或相应模块目录运行已安装技能的入口。准备 Node.js 20+ 和相应语言工具后即可使用。
+- Python 用 `ruff check --show-settings <file>` 与 `--show-files --force-exclude` 核对。对适用文件用项目配置加 `--extend-select <缺失规则> --force-exclude`；首次启用 PLR1702 时还需预览支持。沿用 per-file-ignores、显式 ignore 和项目阈值。仅缺阈值时用 Ruff 的 `--config "lint.mccabe.max-complexity=15"` 或 `--config "lint.pylint.max-nested-blocks=3"` 补足。
+- Go 查 `golangci-lint linters`、配置和 exclusions。以项目配置副本临时添加缺失的 linter 及其模板设置，保持原有 exclusions 与相对路径解析，在原模块运行。
+- Rust 按 Cargo 清单、源码属性及 Clippy 配置核对，只为未配置项追加对应的 `-Dclippy::<lint>`。需要补阈值时在临时 Clippy 配置中保留项目设置。
+
+从项目根或目标模块运行已安装技能的入口：
 
 ```sh
 node "<技能目录>/scripts/lint.mjs" python src
@@ -31,6 +28,8 @@ node "<技能目录>/scripts/lint.mjs" rust
 
 ## Java
 
+核对 Maven/Gradle 模块的 Checkstyle 配置、过滤器、抑制及报告。对适用文件用 `node "<技能目录>/scripts/lint-java.mjs" --only=EmptyCatchBlock src/Example.java` 等选择性检查。涉及行级或条件抑制时，在保留原过滤器的临时配置中追加缺项。异常处理等实践参考阿里巴巴 Java 开发手册和 Google Java Style Guide。
+
 Java 项目缺少相应规则时，从目标项目根运行技能自带的入口。将路径换成已安装的技能目录和实际 Java 源码目录。对多模块或多个源码目录分别执行。需有 Node.js 20+、Maven 与 JDK 11+。
 
 ```sh
@@ -47,7 +46,9 @@ mvn -B -ntp -f "<配置目录>/lint.pom.xml" "-Dlint.sources=<Java 源码目录>
 
 用同一入口验证两类样例。四层 `if`、三层 `for` 或圈复杂度为 16 的方法应以对应规则报错并退出失败。三层 `if`、双层 `for` 和圈复杂度为 15 的样例应通过。逐行访问矩阵元素可以保留双层循环；两份列表反复按键匹配时，考虑先建立索引并保留重复项语义。项目已有更严格或更宽松的规则时沿用项目配置。
 
-## C、C++ 和 C#
+## C 和 C++
+
+用同一编译数据库及 `clang-tidy --dump-config` 核对项目和文件配置。在有效配置的临时副本中补充检查、对应阈值和 WarningsAsErrors，保留过滤和抑制。
 
 C 或 C++ 项目缺少结构检查时，使用 [clang-tidy 配置](../assets/lint/native/clang-tidy.yml) 检查受影响的翻译单元。将 `-p` 指向项目生成的 `compile_commands.json` 所在目录。
 
@@ -57,7 +58,9 @@ clang-tidy --config-file="<技能目录>/assets/lint/native/clang-tidy.yml" -p "
 
 配置把认知复杂度超过 15 和块嵌套超过 4 作为错误。clang-tidy 把函数体计入块嵌套。
 
-C# 沿用项目的 .NET SDK 和 Roslyn 分析器。项目要求配置规则且构建已启用对应分析器时，可在作用于 `.cs` 的 `.editorconfig` 中启用 `CA1502` 检查过于复杂的方法、`CA1851` 检查可能的重复枚举。在项目原有 `dotnet build` 入口验证规则，已有代码度量配置时沿用其阈值。嵌套深度通过现有分析器或人工检查。
+## C#
+
+核验项目实际启用的 Roslyn 分析器、规则、严重级别及参与编译的文件，构建成功不足以证明某条规则已运行。项目要求配置规则且构建已启用对应分析器时，可在作用于 `.cs` 的 `.editorconfig` 中启用 `CA1502` 检查过于复杂的方法、`CA1851` 检查可能的重复枚举。在项目原有 `dotnet build` 入口验证规则，已有代码度量配置时沿用其阈值。嵌套深度通过现有分析器或人工检查。
 
 ```ini
 [*.cs]
@@ -65,4 +68,6 @@ dotnet_diagnostic.CA1502.severity = error
 dotnet_diagnostic.CA1851.severity = error
 ```
 
-人工核对循环内重复查库、多次扫描和可复用批量查询。按语义选集合，保序或保留重复用列表，去重或成员判断用集合，按键查找用映射。涉及 SQL 时审查查询、索引和数据范围，按项目要求交付实际 SQL 或带参数的查询模板。
+## 人工审查
+
+循环内查库、重复扫描、集合选择与 SQL 交付按[数据与规模](data-and-scale.md)核对。
