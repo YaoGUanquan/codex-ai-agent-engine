@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, dirname, extname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -57,7 +57,9 @@ const paths = process.argv.slice(2)
 try {
   const selected = paths[0]?.startsWith('--only=') ? paths.shift().slice(7).split(',') : null
   if (paths.length !== 1) throw Error('Usage: node lint-java.mjs [--only=Rule,...] <java-file-or-directory>')
-  process.exitCode = lint(resolve(paths[0]), selected)
+  // Checkstyle reports long names even when Windows supplies an 8.3 path.
+  const source = process.platform === 'win32' ? realpathSync.native(paths[0]) : resolve(paths[0])
+  process.exitCode = lint(source, selected)
 } catch (error) {
   console.error(error.message)
   process.exitCode = 2

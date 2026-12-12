@@ -8,7 +8,7 @@ This file is the complete release history of AI Agent Engine for Codex (since 0.
 
 - Simplify the instructions for all eight skills. `ae-grill` can group independent questions and asks separately when answers depend on each other or the user prefers it.
 - Report routine checks in chat. Development and test skills generate `gate-report.json` for changes to cross-module contracts, permissions, or persistence, or when the project or user requires it. Remove the two-round repair limit per root cause while retaining the history. Retry when the evidence, approach, or environment changes.
-- Choose joins, projections, grouping, or bounded batch reads based on cardinality, pagination, and access paths. Java allows two nested `for` loops by default and flags a third. Checkstyle preserves file paths across drives.
+- Choose joins, projections, grouping, or bounded batch reads based on cardinality, pagination, and access paths. Java allows two nested `for` loops by default and flags a third. Checkstyle preserves file paths across drives and no longer reports scanned files as missing when Windows uses short paths.
 - Deduplicate ESLint inputs and group files by missing rules, preserving project thresholds and disabled rules. Java and frontend lint return `1` for violations and `2` when verification is blocked. Add `npm run check:lint` to exercise both tools locally and in CI.
 
 ### 0.6.0 (2026-12-10)
