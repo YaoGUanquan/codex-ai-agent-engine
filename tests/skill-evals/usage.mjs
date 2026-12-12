@@ -75,6 +75,21 @@ function summarize(pairs) {
   return { count: pairs.length, before: totals(pairs, 'before'), after: totals(pairs, 'after'), medianChangePct, samples }
 }
 
+function summarizeByEffort(pairs) {
+  const groups = new Map()
+  for (const pair of pairs) {
+    const key = JSON.stringify([pair.model, pair.effort])
+    if (!groups.has(key)) groups.set(key, [])
+    groups.get(key).push(pair)
+  }
+  return Array.from(groups.values(), group => ({
+    model: group[0].model,
+    effort: group[0].effort,
+    tasks: [...new Set(group.map(pair => pair.id))].sort(),
+    summary: summarize(group),
+  }))
+}
+
 // Match runs before computing either arm's totals. Missing counters never become zero.
 export function compareUsage(rows) {
   const pairs = []
@@ -92,13 +107,13 @@ export function compareUsage(rows) {
       excluded.push({ pair, reason: reasons.join('; ') })
       continue
     }
-    const { id, model } = group.before
+    const { id, model, effort } = group.before
     const before = metrics(group.before)
     const after = metrics(group.after)
     const changePct = { net: change(before.net, after.net), output: change(before.output, after.output) }
-    pairs.push({ pair, id, model, before, after, changePct })
+    pairs.push({ pair, id, model, effort, before, after, changePct })
   }
-  return { pairs, excluded, summary: summarize(pairs) }
+  return { pairs, excluded, summary: summarize(pairs), byEffort: summarizeByEffort(pairs) }
 }
 
 if (isMain(import.meta.url)) {
