@@ -46,3 +46,5 @@ The following snapshots identify the material consulted, not runtime dependencie
 | [vercel-labs/web-interface-guidelines](https://github.com/vercel-labs/web-interface-guidelines/blob/434b7f91364665f2f733b310ec54809bf8f37937/command.md) | MIT | Form interactions and keyboard focus |
 
 Method references (unversioned, consulted 2026-12-12): OpenAI's [skill authoring guidance](https://learn.chatgpt.com/docs/build-skills) and [skill evaluations](https://developers.openai.com/blog/eval-skills/). These are links to articles, not bundled material.
+
+Prompt design and controlled comparisons also draw on OpenAI's [GPT-6.2 family guidance](https://developers.openai.com/api/docs/guides/latest-model/gpt-6.2-astra.md) and [GPT-6.3 Astra guidance](https://developers.openai.com/api/docs/guides/latest-model/gpt-6.3-astra.md) (consulted 2026-12-12). The skills leave model and effort selection to the host.
