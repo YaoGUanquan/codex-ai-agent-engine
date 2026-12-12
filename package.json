@@ -1,6 +1,6 @@
 {
   "name": "ai-agent-engine-codex",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "private": false,
   "type": "module",
   "description": "Eight independent engineering skills for prototypes, requirements, development and testing.",

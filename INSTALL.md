@@ -52,7 +52,7 @@ npx skills add YaoGUanquan/codex-ai-agent-engine -g -y -s '*'
 
 ### Optional: install from npm
 
-Primary install is still GitHub via `skills add` above. The example below installs the published `0.5.0` package with seven skills. Install from the current source to try the eight-skill development version.
+The example below pins the npm package to `0.5.0`, which contains seven skills. Use the GitHub command above for all eight skills. To use a local checkout, follow the manual copy instructions below.
 
 ```bash
 npm install ai-agent-engine-codex@0.5.0

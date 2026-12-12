@@ -4,7 +4,7 @@
 
 安装后，在对话中明确点名所需技能即可使用。例如：`$ae-backend 排查订单重复创建问题`。
 
-**当前版本 `0.6.0`** · [English](README.en.md) · [安装与迁移](INSTALL.zh-CN.md) · [更新记录](CHANGELOG.md)
+**当前版本 `0.7.0`** · [English](README.en.md) · [安装与迁移](INSTALL.zh-CN.md) · [更新记录](CHANGELOG.md)
 
 ## 功能介绍
 
@@ -155,7 +155,7 @@ npm run check:lint
 ### 仓库结构
 
 ```text
-skills/       七项技能及各自的参考资源
+skills/       八项技能及各自的参考资源
 tools/        仓库校验和测试工具
 tests/        回归测试
 docs/         公开模板、参考资料和发布清单
@@ -166,6 +166,12 @@ docs/         公开模板、参考资料和发布清单
 个人过程记录、交接和长期记忆不写入本公开仓库。开发规则见 [AGENTS.md](AGENTS.md)，发布前检查见[发布清单](docs/release-checklist.md)。
 
 ## 最近更新
+
+### 0.7.0（2026-12-12）
+
+- 独立的需求问题可以一起问。普通任务直接汇报检查结果，涉及跨模块契约、权限、持久化或明确要求门禁时生成交付报告。
+- 有新证据、不同方案或环境变化时，同一根因可以继续修复和复验，保留每轮记录。
+- 前端按缺失规则批量补跑 ESLint。Java 默认允许双层 `for`，第三层报错。检查结果区分代码违规与工具或扫描阻塞。
 
 ### 0.6.0（2026-12-10）
 - 前后端开发默认运行 Lint，按项目配置补跑缺项，并记录命令与范围。新增 Java 的 EmptyCatchBlock，以及 JavaScript、TypeScript 和 Vue 的 no-unsafe-finally。

@@ -4,6 +4,13 @@ This file is the complete release history of AI Agent Engine for Codex (since 0.
 
 中文版本: [CHANGELOG.md](CHANGELOG.md)
 
+### 0.7.0 (2026-12-12)
+
+- Simplify the instructions for all eight skills. `ae-grill` can group independent questions and asks separately when answers depend on each other or the user prefers it.
+- Report routine checks in chat. Development and test skills generate `gate-report.json` for changes to cross-module contracts, permissions, or persistence, or when the project or user requires it. Remove the two-round repair limit per root cause while retaining the history. Retry when the evidence, approach, or environment changes.
+- Choose joins, projections, grouping, or bounded batch reads based on cardinality, pagination, and access paths. Java allows two nested `for` loops by default and flags a third. Checkstyle preserves file paths across drives.
+- Deduplicate ESLint inputs and group files by missing rules, preserving project thresholds and disabled rules. Java and frontend lint return `1` for violations and `2` when verification is blocked. Add `npm run check:lint` to exercise both tools locally and in CI.
+
 ### 0.6.0 (2026-12-10)
 - Frontend and backend development now run lint by default, supplement missing rules, and record the commands and scope. Add Java EmptyCatchBlock and JavaScript, TypeScript, and Vue no-unsafe-finally.
 - Add `ae-spec` with editable multi-page prototypes, hotspots, rules and annotations. Approved revisions can export offline HTML, PNG, SVG and ZIP. The editor comes with 82 built-in components and charts and supports trusted local catalog extensions.

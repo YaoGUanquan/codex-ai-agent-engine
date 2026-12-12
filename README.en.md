@@ -8,12 +8,12 @@ Design inspiration: [AI Agent Engine](https://gitee.com/jiangqiang1996/ai-agent-
 
 ## Current Mainline Facts
 
-- Current version `0.6.0`
+- Current version `0.7.0`
 - Skill source: `skills/` (exactly eight; each skill is a closed resource tree and can be copied alone)
 - Install: standard [skills](https://www.npmjs.com/package/skills) CLI; **no** project/global installers, `none|core|all` implicit tiers, or MCP shell
 - Invocation: name the skill explicitly (for example `$ae-frontend` / `ae-grill`); invocation does not mandate a full workflow or multi-agent orchestration
 - Delegation: skills can run with a single agent. Where the host supports it and in line with user instructions, the main agent may delegate independent tasks to native subagents within the current task; it owns integration and final verification. Delegation does not expand authorization.
-- Checks: `npm test`, `npm run check`, `npm run check:smoke` (all under `tools/`)
+- Checks: `npm test`, `npm run check`, `npm run check:smoke`, `npm run check:lint`
 
 ## Quick Start
 
@@ -115,6 +115,12 @@ npm run check:lint
 
 Full history: [CHANGELOG.en.md](CHANGELOG.en.md). This section keeps at most five entries.
 
+### 0.7.0 (2026-12-12)
+
+- Group independent questions. Report routine checks in chat and generate a delivery report for changes to cross-module contracts, permissions, or persistence, or when explicitly required.
+- Keep the repair history and allow further attempts when the evidence, approach, or environment changes.
+- Batch ESLint checks by missing rules. Java allows two nested `for` loops by default and flags a third. Lint distinguishes violations from checks that could not run or verify coverage.
+
 ### 0.6.0 (2026-12-10)
 - Frontend and backend development now run lint by default, supplement missing rules, and record the commands and scope. Add Java EmptyCatchBlock and JavaScript, TypeScript, and Vue no-unsafe-finally.
 - Add `ae-spec` for editable prototypes, annotations, revision approval and offline delivery, with 82 built-in components and charts.
@@ -135,13 +141,6 @@ Full history: [CHANGELOG.en.md](CHANGELOG.en.md). This section keeps at most fiv
 ### 0.4.0-beta.2 (2026-10-20)
 - Installer supports `--implicit core|all|none`; **default tier changes from `all` to `core`** (only ae-help / ae-plan / ae-work / ae-review / ae-debug may trigger from natural language). Non-core natural language should go through ae-help routing or explicit `$ae-*`; pass `--implicit all` for the old behavior.
 - Verification: `npm test`, `npm run check`, `npm run check:smoke`, `git diff --check`. These static and local checks do not prove real Codex host/model behavior.
-
-### 0.4.0-beta.1 (2026-10-15)
-- Add team contracts and role templates that choose roles by task: complex work confirms a plan first; the main agent owns native scheduling, integration, and real acceptance; small tasks still run directly.
-- Team write permission moves from explicit opt-in to a parent gate (`write_requires_explicit_opt_in: false` + `write_requires_parent_gate: true`); write workers still need explicit parent approval; `can_spawn_write_agents*` stays false.
-- Parallel analysis separates file vs business-resource read/write conflicts and serializes local conflicts by wave; add host quotas, execution state, and auto concurrency config; keep explicit off switches and read-only selection; unrelated dirty changes no longer block delegation by default.
-- Strengthen memory, query, and concurrency bounds from data source to output; add isolated data fixtures and five real-model contrast norms; prefer `gpt-6.1-sol` for the first round and do not silently swap models.
-- Verification: `npm test`, `npm run check`, `npm run check:smoke`, `git diff --check`. Static and isolated install checks prove helper tools, rules, and distribution contracts only; real model contrasts are incomplete; do not claim quality, latency, or production capacity gains.
 
 ## Important Boundaries
 

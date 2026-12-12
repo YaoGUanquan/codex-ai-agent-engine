@@ -52,7 +52,7 @@ npx skills add YaoGUanquan/codex-ai-agent-engine -g -y -s '*'
 
 ### 可选：从 npm 安装
 
-首选仍是上面的 GitHub `skills add`。下列命令安装已发布的 `0.5.0`，包含七个技能。要试用开发中的八技能版本，请从当前源码安装。
+下列命令固定安装 npm 包 `0.5.0`，包含七个技能。需要八个技能时，请使用上面的 GitHub 安装命令。要使用本地检出的版本，请按下文手动复制。
 
 ```bash
 npm install ai-agent-engine-codex@0.5.0
@@ -80,7 +80,7 @@ $ae-unit-test …
 ## 从旧插件迁移
 
 1. **识别**：仍存在 `plugins/ai-agent-engine-codex`、`.codex-plugin`、旧安装脚本，或 skills 列表中有大量已退役入口（`ae-help`、`ae-plan`、`ae-work`、`ae-lfg`、`ae-prd` 等）。
-2. **停用**：在宿主设置或 skills 管理中移除旧插件/旧技能，避免与新七技能重复加载。
+2. **停用**：在宿主设置或 skills 管理中移除旧插件/旧技能，避免与当前技能重复加载。
 3. **重装**：用本文的 `npx skills add` 安装当前技能；不要再执行旧更新流程。
 4. **保留个人数据**：用户文档、记忆、配置、备份、journal 一律保留；本版本不会自动扫描或卸载真实个人安装。
 
