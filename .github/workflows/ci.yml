@@ -58,6 +58,10 @@ jobs:
       - name: npm run check:smoke
         run: npm run check:smoke
 
+      - name: Verify bundled ESLint and Checkstyle rules
+        if: matrix.node == 22 && runner.os != 'macOS'
+        run: npm run check:lint
+
       - name: Prototype editor and offline delivery
         if: matrix.node == 22
         run: npm run check:prototype-browser

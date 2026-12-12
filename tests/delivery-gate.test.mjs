@@ -77,7 +77,25 @@ test('skips, stale or inconsistent reports and blocked requirements cannot pass'
   assert.equal(run().checks[0].reason, 'missing-test-evidence')
 })
 
-test('a repair makes new evidence and the third attempt for the same root cause is rejected', t => {
+test('lint violations fail, unverifiable scope blocks and unrelated command exits keep their meaning', t => {
+  const { set, run } = fixture(t)
+  const command = { id: 'lint', kind: 'command', required: true, command: process.execPath, lintScope: 'src' }
+  set([{ ...command, args: ['-e', 'process.exit(2)'] }])
+  const blocked = run()
+  assert.equal(blocked.status, 'blocked')
+  assert.equal(blocked.checks[0].reason, 'lint-unverified')
+  assert.equal(blocked.checks[0].lint.scope, 'src')
+  assert.ok(blocked.checks[0].lint.detail)
+  set([
+    { ...command, args: ['-e', 'process.exit(1)'] },
+    { ...command, id: 'build', lintScope: undefined, args: ['-e', 'process.exit(2)'] },
+  ])
+  const failed = run()
+  assert.equal(failed.status, 'failed')
+  assert.deepEqual(failed.checks.map(check => check.status), ['failed', 'failed'])
+})
+
+test('a third repair can verify a changed input without discarding previous failures', t => {
   const { set, run, write } = fixture(t, 'repair')
   set([{ id: 'check', required: true, kind: 'command', command: process.execPath, args: ['command.mjs'], category: 'source' }])
   write('command.mjs', 'process.exitCode = 1')
@@ -89,10 +107,25 @@ test('a repair makes new evidence and the third attempt for the same root cause 
   assert.equal(second.repairHistory[0].round, 1)
   const third = run(options)
   assert.equal(third.repairHistory[1].round, 2)
-  assert.throws(() => run(options), /Repair limit/)
+  assert.equal(third.status, 'failed')
   write('input.txt', 'revision 2')
   write('command.mjs', 'process.exitCode = 0')
-  const passed = run({ previousPath: 'out/gate-report.json' })
+  const passed = run(options)
   assert.equal(passed.status, 'passed')
+  assert.deepEqual(passed.repairHistory.map(item => item.round), [1, 2, 3])
+  assert.equal(passed.previousRun, third.runId)
   assert.notEqual(passed.workspace.fingerprint, first.workspace.fingerprint)
+  assert.throws(() => run(options), /Invalid repair record/)
+})
+
+test('repair records require authorized mode and one entry per unresolved root cause', t => {
+  const repair = { check: 'check', rootCause: 'bug', category: 'source' }
+  const options = { previousPath: 'out/gate-report.json', repairsPath: 'repairs.json' }
+  for (const mode of ['read-only', 'repair']) {
+    const { set, run, write } = fixture(t, mode)
+    set([{ id: 'check', required: true, kind: 'blocked' }])
+    run()
+    write('repairs.json', JSON.stringify(mode === 'repair' ? [repair, repair] : [repair]))
+    assert.throws(() => run(options), mode === 'repair' ? /Invalid repair record/ : /repair mode/)
+  }
 })

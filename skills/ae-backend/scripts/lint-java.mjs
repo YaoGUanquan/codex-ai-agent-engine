@@ -12,6 +12,7 @@ function verifyScanned(workspace, files) {
     if (!reported.has(xmlPath)) throw Error(`Not scanned: ${file}`)
   }
   console.log(`Checked ${files.length} Java file(s)`)
+  return report.includes('<error ')
 }
 
 function lint(path, selected) {
@@ -44,8 +45,9 @@ function lint(path, selected) {
       ? spawnSync('cmd.exe', ['/d', '/c', 'mvn.cmd', ...args], options)
       : spawnSync('mvn', args, options)
     if (result.error) throw result.error
-    if (result.status === 0) verifyScanned(workspace, files)
-    return result.status ?? 1
+    const violations = verifyScanned(workspace, files)
+    if (result.status !== 0 && !violations) throw Error('Maven failed without a Checkstyle violation')
+    return violations ? 1 : 0
   } finally {
     rmSync(workspace, { recursive: true, force: true })
   }

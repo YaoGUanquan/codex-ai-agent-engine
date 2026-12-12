@@ -11,8 +11,9 @@
     "check:syntax": "node tools/check-syntax.mjs",
     "check:contracts": "node tools/validate.mjs && node tools/check-repository.mjs && node tools/check-release-notes.mjs && node tools/check-public-content.mjs",
     "check:smoke": "node tools/check-smoke.mjs",
+    "check:lint": "node --test tests/lint.integration.mjs",
     "check:prototype-browser": "node tools/check-prototype-browser.mjs",
-    "check:all": "npm test && npm run check && npm run check:smoke"
+    "check:all": "npm test && npm run check && npm run check:smoke && npm run check:lint"
   },
   "files": [
     "skills/",

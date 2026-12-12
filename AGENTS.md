@@ -25,7 +25,8 @@
 - `npm run check:syntax` — `node tools/check-syntax.mjs`
 - `npm run check:contracts` — `node tools/validate.mjs && node tools/check-repository.mjs && node tools/check-release-notes.mjs && node tools/check-public-content.mjs`
 - `npm run check:smoke` — `node tools/check-smoke.mjs`
-- `npm run check:all` — `npm test && npm run check && npm run check:smoke`
+- `npm run check:lint` — 在隔离工程用 ESLint、Checkstyle 验证插件提供的规则，需 npm、兼容的 Node.js、JDK 和 Maven
+- `npm run check:all` — `npm test && npm run check && npm run check:smoke && npm run check:lint`
 
 ## Lint
 
