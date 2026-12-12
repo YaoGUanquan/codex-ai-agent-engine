@@ -4,6 +4,13 @@ This file is the complete release history of AI Agent Engine for Codex (since 0.
 
 中文版本: [CHANGELOG.md](CHANGELOG.md)
 
+### 0.8.0 (2026-12-12)
+
+- Add targeted Java, Python, Go, Rust, C, C++ and C# guides to `ae-backend`, with checks for call paths, transactions, concurrency, batch queries and resource cleanup.
+- Extend `ae-frontend` with JS/TS, Vue, React, design and performance guides covering request races, mobile layouts, keyboard access and browser verification.
+- Shorten both entry points, distinguish read-only analysis from lint and implementation, and stop repeated probes when an executor cannot start. All eight skills remain independently installable.
+- Add 16 tasks with separate prompts and rubrics, offline scoring and paired comparisons of token usage and tool calls. Live model trials start manually.
+
 ### 0.7.0 (2026-12-12)
 
 - Simplify the instructions for all eight skills. `ae-grill` can group independent questions and asks separately when answers depend on each other or the user prefers it.

@@ -4,7 +4,7 @@
 
 安装后，在对话中明确点名所需技能即可使用。例如：`$ae-backend 排查订单重复创建问题`。
 
-**当前版本 `0.7.0`** · [English](README.en.md) · [安装与迁移](INSTALL.zh-CN.md) · [更新记录](CHANGELOG.md)
+**当前版本 `0.8.0`** · [English](README.en.md) · [安装与迁移](INSTALL.zh-CN.md) · [更新记录](CHANGELOG.md)
 
 ## 功能介绍
 
@@ -92,6 +92,18 @@ $ae-e2e-suite 整理项目的端到端测试套件和持续集成配置。
 
 请说明预期结果、修改范围，以及可用的测试环境。涉及外部服务、数据库或浏览器的任务，需要相应环境和权限才能完成验证。
 
+### 按任务选用专项指导
+
+点名技能后，先看本次涉及的模块和实际依赖，只选用相关资料。无需指定模型或预先安装其他技能。
+
+- `$ae-backend` 从入口直达 Java、Python、Go、Rust、C、C++ 或 C# 专题，混合项目可查[语言索引](skills/ae-backend/references/languages.md)。例如排查 Java 订单分页时核对权限、总数和查询次数；出现部分提交再追踪[事务和调用链](skills/ae-backend/references/architecture.md)。
+- `$ae-frontend` 按项目选择 [JS/TS](skills/ae-frontend/references/javascript-typescript.md)、[Vue](skills/ae-frontend/references/vue.md) 或 [React](skills/ae-frontend/references/react.md)。新页面按[用途与设计稿](skills/ae-frontend/references/design.md)组织内容，卡顿和重复加载按[性能诊断](skills/ae-frontend/references/performance.md)比较实测结果。
+
+```text
+$ae-backend 查清为什么列表只返回 10 行却读取了全部订单，保留权限和精确总数。
+$ae-frontend 修复快速切换筛选时旧结果覆盖新结果的问题，验证详情返回和窄屏操作。
+```
+
 ### 验证和交付
 
 技能根据目标和证据选择实现方式。需求追问可以合并独立问题；需要前一个答案才能确定下一步时分开问，也可指定每次只问一题。
@@ -152,6 +164,8 @@ npm run check:lint
 
 `check` 验证语法、技能元数据、资源引用、仓库结构、版本说明和公开内容边界；`check:smoke` 执行隔离复制烟测。`check:lint` 在临时项目用真实 ESLint 和 Checkstyle 验证规则，需要满足[前端 Lint](skills/ae-frontend/references/lint.md)要求的 Node.js、npm、JDK 11+、Maven 和可用的依赖来源或缓存。
 
+[前后端评测题包](tests/skill-evals/README.md)包含 16 道独立题目和评分表。`node --test tests/skill-evals.test.mjs` 离线检查正反例、判分和用量统计。真实模型对照由评审者手动启动；取得记录后，用 `node tests/skill-evals/usage.mjs ../runs.json` 比较同条件下的未缓存输入、输出和工具调用，结合逐题评分判断效果。上游参考版本和许可见 [NOTICE](NOTICE.md)。
+
 ### 仓库结构
 
 ```text
@@ -166,6 +180,10 @@ docs/         公开模板、参考资料和发布清单
 个人过程记录、交接和长期记忆不写入本公开仓库。开发规则见 [AGENTS.md](AGENTS.md)，发布前检查见[发布清单](docs/release-checklist.md)。
 
 ## 最近更新
+
+### 0.8.0（2026-12-12）
+
+- 前后端技能按任务读取七种后端语言、JS/TS、Vue、React、设计和性能指导。新增 16 道对照题，支持离线评分和 Token 用量比较。
 
 ### 0.7.0（2026-12-12）
 
