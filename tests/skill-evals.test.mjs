@@ -100,6 +100,28 @@ test('usage pairs by trial, subtracts cached input once and reports reasoning wi
   assert.deepEqual(summary.medianChangePct, { net: -5, output: -30 })
 })
 
+test('separate model and effort totals expose task coverage without counting missing arms', () => {
+  const trial = (pair, model, effort, task) => [before, after].map(row => ({
+    ...row, pair, model, effort, id: task,
+  }))
+  const result = compareUsage([
+    ...trial('a', 'model-a', 'low', 'one'),
+    ...trial('b', 'model-a', 'low', 'one'),
+    ...trial('c', 'model-a', 'high', 'two'),
+    ...trial('d', 'model-b', 'low', 'three'),
+    ...trial('e', 'model-b', 'low', 'one'),
+    { ...before, pair: 'missing' },
+  ])
+  assert.equal(result.pairs[0].effort, 'low')
+  assert.deepEqual(result.byEffort.map(({ model, effort, tasks, summary }) =>
+    [model, effort, tasks, summary.count, summary.after.net]), [
+    ['model-a', 'low', ['one'], 2, 160],
+    ['model-a', 'high', ['two'], 1, 80],
+    ['model-b', 'low', ['one', 'three'], 2, 160],
+  ])
+  assert.equal(result.excluded.length, 1)
+})
+
 test('a zero baseline has a real total but no percentage for that metric', () => {
   const zero = { ...before, usage: { input_tokens: 25, cached_input_tokens: 25, output_tokens: 0 } }
   const { pairs, summary } = compareUsage([zero, after])

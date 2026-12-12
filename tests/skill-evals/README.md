@@ -39,6 +39,22 @@ node --test tests/skill-evals.test.mjs
 | GPT-6.2 Astra | 待测 | 待测 | 待测 |
 | GPT-6.3 Astra | 待测 | 待测 | 待测 |
 
+### 分档复测 / Reasoning effort
+
+技能不探测或切换推理档位。分别对上表每个模型测试宿主实际提供的 `low`、`medium`、`high`、`xhigh`、`max`、`ultra`，每档复制一张表。记录请求值和可核实的生效值，不把未回显的配置当成已确认。不可选的组合标记受阻，不默认回退到 `max`。
+
+低、中档重点看能否直接执行最小验证并保留异常路径。高档（`high`）单列，检查反例能否暴露原缺陷、修复后是否通过；`xhigh`、`max`、`ultra` 分开检查额外工具调用是否带来新证据。档位未知时按实际风险选验证，不降低评分要求。
+
+| 验收重点 | 各档使用相同题目和标准 |
+| --- | --- |
+| 小范围任务 | 先用 15、16 检查边界和多余操作，再用 10 区分类型检查和运行时结果。 |
+| 多步骤任务 | 用 02 检查失败回滚，用 11 检查乱序响应，用 13 检查实际视口和键盘操作。 |
+| 比较 | 短题通过只表示该场景通过。比较不同档位前，核对共同题号、轮次、环境和预算；不同题集的均分分开报告。 |
+
+历史三组实验沿用下方 `ddf3096`。复测本次调整时另建一组 `v0.8.0` 与候选版的配对，使用相同加载方式，每次只变一个因素。`pair` 包含模型、档位、题目和轮次，例如 `gpt-6.3-astra/medium/10/1`。`usage.mjs` 的 `byEffort` 逐模型、逐档列出有效题号 `tasks` 和用量 `summary`。缺卷看 `excluded`；没有有效配对的档位不会出现在 `byEffort` 中。
+
+### 执行步骤 / Procedure
+
 1. 每个模型、题目、组别与重复轮次都开一个空白会话。固定推理强度、题面、起始代码、工具、时间预算与环境。模型不可用则记为阻塞，不能换模型补齐。
 2. 使用仓库外独立工作区，隔离全局技能、历史和项目指令。无技能组不加载技能；另外两组仅放入表中对应的一个完整技能目录。固定旧版为 `ddf309631422f3d20648d21e41c6325ed6f32dd3`，增强版取本次待评源码，记录提交或整个目录的文件指纹。不要把已安装副本当成基线。
 3. 无技能组直接粘贴原题；两技能组在同一题面前单独加一行 `$ae-backend` 或 `$ae-frontend`。从宿主轨迹核对实际读取路径、专题和操作，记录漏载、误载及额外读取。无法确认组别或读到了评分资料时，本轮无效，重新隔离。第 15、16 题除读取指定技能外，只给题面，不开放额外执行任务。
@@ -118,6 +134,8 @@ node tests/skill-evals/usage.mjs ../runs.json
 Run the offline test above from the repository root with Node.js 20+ and the locked development dependencies installed. It checks the pack, synthetic score pairs and usage comparisons. No command here starts a model or evaluates generated code automatically.
 
 Copy the matrix for each run. In a separate session with the candidate's permissions, verify a temporary file read and write, a local command, and a local page if browser checks are required. Record candidate and reviewer capabilities separately. Capture the requested model and any independently reported serving model. Retain timeouts and retries. Compare the same scored tasks across all arms, and report any change in concurrency or time budget.
+
+Repeat the matrix at each available effort for each model. Record requested and confirmed settings separately. Mark unsupported combinations as blocked. For a new paired comparison, freeze `v0.8.0` and the candidate separately from the historical three-arm trial. Include model, effort, task and repetition in each pair ID. Use `byEffort` to check task coverage and per-setting usage, and `excluded` to identify incomplete pairs. Keep the same tasks, budgets and acceptance criteria across settings. A boundary smoke test cannot establish coding quality.
 
 1. Pick one task and select a model manually. Start a fresh isolated session outside this repository for every arm and repetition. Keep the original prompt, code, reasoning effort, tools, budget and environment identical. Do not expose reviewer files, prior answers or global skill copies.
 2. Send the linked prompt alone for the control. For each skill arm, prefix the same text with the indicated `$ae-backend` or `$ae-frontend` invocation. Use only that folder from the pinned `ddf3096` snapshot (PowerShell example above) or the candidate source. Verify the actual path and references in the trace. Treat contaminated runs as invalid and unavailable models as blocked.
