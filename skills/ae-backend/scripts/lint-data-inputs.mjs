@@ -128,7 +128,7 @@ function gitBaseline(root, revision, scopes, excludes) {
 export function readInputs(cwd, paths, context, exclude, revision) {
   const checkout = git(cwd, ['rev-parse', '--show-toplevel'], true)
   if (revision && !checkout) throw Error('A Git baseline requires a repository')
-  const root = realpathSync(checkout ? checkout.toString('utf8').trimEnd() : cwd)
+  const root = checkout ? realpathSync.native(checkout.toString('utf8').trimEnd()) : cwd
   const resolveScopes = values => [...new Set(values.map(path => rootPath(root, resolve(cwd, path))))].sort()
   const primary = resolveScopes(paths)
   const auxiliary = resolveScopes(context)

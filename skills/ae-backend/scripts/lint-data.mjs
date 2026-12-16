@@ -194,7 +194,7 @@ function main(config, cwd) {
 }
 
 try {
-  process.exitCode = main(options(process.argv.slice(2)), realpathSync(process.cwd()))
+  process.exitCode = main(options(process.argv.slice(2)), realpathSync.native(process.cwd()))
 } catch (error) {
   const reason = error.code ? 'Input, temporary workspace or baseline could not be read or written.' : error.message
   output({ status: 'blocked', files: 0, history: 0, findings: [], reason }, process.argv.includes('--json'))

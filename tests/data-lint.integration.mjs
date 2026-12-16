@@ -19,15 +19,24 @@ function fixture(t) {
   cpSync(skill, installed, { recursive: true })
   mkdirSync(project)
   t.after(() => rmSync(cwd, { recursive: true, force: true }))
-  function run(command, args, env = process.env) {
-    const result = spawnSync(command, args, { cwd: project, env, encoding: 'utf8', timeout: 210_000, windowsHide: true })
+  function run(command, args, cwd = project) {
+    const result = spawnSync(command, args, { cwd, encoding: 'utf8', timeout: 210_000, windowsHide: true })
     if (result.error) throw result.error
     return result
   }
-  function lint(status, ...args) {
-    const result = run(process.execPath, [join(installed, 'scripts/lint-data.mjs'), '--json', '--source', '11', ...args])
+  function lintFrom(cwd, status, ...args) {
+    const result = run(process.execPath, [join(installed, 'scripts/lint-data.mjs'), '--json', '--source', '11', ...args], cwd)
     assert.equal(result.status, status, `${result.stdout}\n${result.stderr}`)
     return JSON.parse(result.stdout)
+  }
+  function lint(status, ...args) {
+    return lintFrom(project, status, ...args)
+  }
+  function lintFromShortPath(status, ...args) {
+    if (process.platform !== 'win32') return lint(status, ...args)
+    const shortPath = run('cmd.exe', ['/d', '/c', 'for %I in (.) do @echo %~sI'])
+    assert.equal(shortPath.status, 0, shortPath.stderr)
+    return lintFrom(shortPath.stdout.trim(), status, ...args)
   }
   function git(...args) {
     const result = run('git', ['-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', ...args])
@@ -39,7 +48,7 @@ function fixture(t) {
     mkdirSync(dirname(file), { recursive: true })
     writeFileSync(file, content)
   }
-  return { lint, git, write, run, installed }
+  return { lint, lintFromShortPath, git, write }
 }
 
 const interfaceSource = `package example;
@@ -72,7 +81,7 @@ function hits(report, rule, state = 'current') {
 }
 
 test('changed Java diagnostics are gated by occurrence, while historical items, project skips and valid batching stay usable', t => {
-  const { lint, git, write } = fixture(t)
+  const { lint, lintFromShortPath, git, write } = fixture(t)
   git('init', '-q')
   write('.gitignore', 'Ignored.java\n')
   write(mapper, interfaceSource)
@@ -83,7 +92,7 @@ test('changed Java diagnostics are gated by occurrence, while historical items, 
   const base = git('rev-parse', 'HEAD')
   write(service, `// comment only\n${source(historical)}`)
   write('src/Ignored.java', 'class ThisIsBroken{')
-  let report = lint(0, '--base', base, 'src')
+  let report = lintFromShortPath(0, '--base', base, 'src')
   assert.equal(hits(report, 'DB001', 'history').length, 1)
   assert.equal(report.files, 2)
   report = lint(0, '--base', base, '--context', mapper, '.')
