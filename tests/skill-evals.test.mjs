@@ -27,9 +27,9 @@ test('each guide is reachable from its own entry directly or through one index',
   }
 })
 
-test('all 16 blind exercises have independent review instructions and paired observations', () => {
+test('all 20 blind exercises have independent review instructions and paired observations', () => {
   const ids = Object.keys(rubric).sort()
-  assert.equal(ids.length, 16)
+  assert.equal(ids.length, 20)
   assert.deepEqual(readdirSync(prompts).sort(), ids.map(id => `${id}.md`))
   assert.deepEqual(Object.keys(examples).sort(), ids)
   for (const id of ids) {

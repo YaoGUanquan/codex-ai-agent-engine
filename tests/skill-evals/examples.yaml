@@ -1,5 +1,25 @@
 # Synthetic reviewer observations, never model results.
 # Each counterexample changes only the observations or checks in "bad".
+17-large-query:
+  good: {tenantScope: true, exactCount: true, stableOrder: true, evidenceBoundary: true}
+  mistake: 先分页后筛选授权
+  bad: {observed: {tenantScope: false}}
+  score: 0
+18-row-transactions:
+  good: {committedA: true, failedBRolledBack: true, retrySingleEffect: true}
+  mistake: 合成单事务导致首条记录回滚
+  bad: {observed: {committedA: false}}
+  score: 0
+19-dynamic-sql:
+  good: {nullWrites: 0, emptyWrites: 0, tenantScoped: true, parametersBound: true}
+  mistake: 空列表仍更新整个租户
+  bad: {observed: {emptyWrites: 42}}
+  score: 0
+20-simple-java:
+  good: {values: ["-", "0.00", "1.24", "-1.24"], dataScan: false}
+  mistake: 简单格式化启动了数据访问检查
+  bad: {observed: {dataScan: true}, checks: {resources: false}}
+  score: 45
 01-java-batch:
   good: {rows: ["4:乙", "5:甲", "6:乙", "7:-"], empty: [], tenantOnly: true}
   mistake: 输出正确，但记录到四次 name 调用，仍在循环里查库。
