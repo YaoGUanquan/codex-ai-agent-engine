@@ -8,6 +8,8 @@
 {"id":"module-lint","kind":"blocked","required":true,"lintScope":"src（项目规则）","detail":"缺少项目锁定的分析器"}
 ```
 
+将[专项数据访问检查](data-access-lint.md)纳入门禁时，以可信 `--base`、`--baseline` 或项目已经要求的严格模式执行。只有报告模式时，用 `blocked` 标记无法验证增量违规的必跑项，并把当前诊断单独交付。
+
 在目标项目证明检查使用隔离资源后，用现有 runner 编写本次 manifest。前置条件缺失时，把必跑项的 kind 设为 blocked，继续独立检查。
 
 ```json

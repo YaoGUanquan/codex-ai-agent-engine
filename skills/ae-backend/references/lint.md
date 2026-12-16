@@ -70,4 +70,4 @@ dotnet_diagnostic.CA1851.severity = error
 
 ## 人工审查
 
-循环内查库、重复扫描、集合选择与 SQL 交付按[数据与规模](data-and-scale.md)核对。
+循环内查库、重复扫描、集合选择与 SQL 交付按[数据与规模](data-and-scale.md)核对。目标项目有数据访问 Lint 时复用它。Java 数据访问、MyBatis Mapper 和 SQL 的缺项可用[专项检查](data-access-lint.md)离线补跑。普通结构检查继续使用本页入口。
