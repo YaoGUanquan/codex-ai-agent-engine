@@ -4,6 +4,12 @@ This file is the complete release history of AI Agent Engine for Codex (since 0.
 
 中文版本: [CHANGELOG.md](CHANGELOG.md)
 
+### 0.9.0 (2026-12-16)
+
+- Add offline data access checks in `ae-backend` for repeated Java CRUD, dynamic MyBatis predicates, and unbounded SQL writes. Existing project rules, exclusions, and explicit disables take precedence. Without a baseline, checks default to reporting.
+- Compare against a Git commit or a saved snapshot. Delta checks return `1` for new or worsened clear violations and `2` when verification is blocked. Historical findings and questions about data scope, permissions, or transactions remain review items.
+- Expand review guidance for large queries, batch writes, and migrations. Add four evaluation tasks. Some inline Astra trials timed out, and automatic host loading still needs verification.
+
 ### 0.8.0 (2026-12-12)
 
 - Add targeted Java, Python, Go, Rust, C, C++ and C# guides to `ae-backend`, with checks for call paths, transactions, concurrency, batch queries and resource cleanup.

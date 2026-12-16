@@ -8,7 +8,7 @@ Design inspiration: [AI Agent Engine](https://gitee.com/jiangqiang1996/ai-agent-
 
 ## Current Mainline Facts
 
-- Current version `0.8.0`
+- Current version `0.9.0`
 - Skill source: `skills/` (exactly eight; each skill is a closed resource tree and can be copied alone)
 - Install: standard [skills](https://www.npmjs.com/package/skills) CLI; **no** project/global installers, `none|core|all` implicit tiers, or MCP shell
 - Invocation: name the skill explicitly (for example `$ae-frontend` / `ae-grill`); invocation does not mandate a full workflow or multi-agent orchestration
@@ -84,6 +84,8 @@ Development and test skills normally report checks in the conversation. Use `gat
 
 Calling `$ae-backend` or `$ae-frontend` for a code change runs project checks and supplements missing rules on affected sources. Project thresholds, disabled rules and exclusions take precedence. Frontend files with the same missing rules are checked together. Java allows two nested `for` loops by default and flags a third; review repeated lookups and queries separately. Documentation-only changes skip code lint. C# uses the project's enabled Roslyn analyzers. See the [backend](skills/ae-backend/references/lint.md) and [frontend](skills/ae-frontend/references/lint.md) instructions and [language-specific checks](skills/ae-backend/references/languages.md).
 
+For Java data calls, MyBatis mappings or SQL changes, use the [offline data access checks](skills/ae-backend/references/data-access-lint.md) to cover gaps in the project's tools. Compare against the starting state to catch new violations and review findings that depend on data size, permissions or transactions.
+
 After publication, update a tracked installation with `npx skills update -p` (project) or `-g` (global), check the installed files and invoke the skill in a fresh session. Update pinned references first. Reinstall local path sources, recopy manually installed folders in full, and merge personal external configurations separately. Project build and CI integration is opt-in.
 
 ## Migrating From The Old Plugin
@@ -121,13 +123,18 @@ npm run check:smoke
 npm run check:lint
 ```
 
-`check` covers syntax, skill frontmatter/closure, retired-path residue, release-note window, and public-content boundaries. `check:lint` runs ESLint and Checkstyle in temporary projects and requires [a supported Node.js version](skills/ae-frontend/references/lint.md), npm, JDK 11+, Maven and dependency access or a populated cache. Process notes and project memory stay outside this public repository.
+`check` covers syntax, skill metadata and local resources, retired paths, release notes and public content. `check:lint` runs ESLint, Checkstyle and data access checks in temporary projects and requires Node.js, npm, Git, JDK 11+, Maven and dependencies or a populated cache. Process notes and project memory stay outside this public repository.
 
-The [frontend and backend evaluation pack](tests/skill-evals/README.md) contains 16 independent tasks and a reviewer scorecard. Run `node --test tests/skill-evals.test.mjs` to check synthetic examples, scoring and usage calculations offline. A reviewer starts actual model trials separately. Once results are available, run `node tests/skill-evals/usage.mjs ../runs.json` to compare uncached input, output and tool calls alongside scores for matched trials. See [NOTICE](NOTICE.md) for reference commits and licenses.
+The [frontend and backend evaluation pack](tests/skill-evals/README.md) contains 20 independent tasks and a reviewer scorecard. Run `node --test tests/skill-evals.test.mjs` to check synthetic examples, scoring and usage calculations offline. A reviewer starts actual model trials separately. Once results are available, run `node tests/skill-evals/usage.mjs ../runs.json` to compare uncached input, output and tool calls alongside scores for matched trials. See [NOTICE](NOTICE.md) for reference commits and licenses.
 
 ## Version Updates
 
 Full history: [CHANGELOG.en.md](CHANGELOG.en.md). This section keeps at most five entries.
+
+### 0.9.0 (2026-12-16)
+
+- Add on-demand data access checks for Java, MyBatis, and SQL in `ae-backend`. Use a baseline to catch new or worsened clear violations and report historical or ambiguous findings for review.
+- Expand guidance for large queries, batch writes, and migrations. The evaluation pack now contains 20 tasks.
 
 ### 0.8.0 (2026-12-12)
 
@@ -149,12 +156,6 @@ Full history: [CHANGELOG.en.md](CHANGELOG.en.md). This section keeps at most fiv
 - Rebuild as a standalone engineering skill set: sole distribute source `skills/` (seven skills), validators under `tools/`; remove the old plugin manifest, MCP shell, installers/updaters, and orchestration/gate/graph/memory runtime.
 - Docs and install use the standard skills CLI; retire `none|core|all` implicit tiers and the old plugin update path; version `0.5.0`.
 - Verification: `npm test`, `npm run check`, `npm run check:smoke`, `git diff --check`. Static checks and isolated skill copies prove closure and repository contracts only; real host-model and production acceptance are not claimed here.
-
-### 0.4.0-beta.3 (2026-10-21)
-- New installs default the implicit tier to `none` (explicit AE only); keep `core`/`all`. Updates and language switches preserve existing install settings and do not force migration. Fix Cursor metadata treating core skills as model-invocable under `none` (`cursorShouldDisableModelInvocation`).
-- Adjust `ae-debug`: drop the fixed “list 3–5 hypotheses”; propose falsifiable hypotheses only when evidence is ambiguous; missing environment blocks only dependent fix/acceptance work; insufficient evidence must not claim a confirmed root cause.
-- Add offline model-evaluation prep/result check entry (`scripts/model-evaluation-check.mjs`) and worker acceptance counterexamples; keep specs separate from run results so one run cannot rewrite historical norms.
-- Verification: `npm test`, `npm run check`, `npm run check:smoke`, `git diff --check`. Real GPT-6.1 Sol / GPT-6 Astra contrasts were not run in this environment (not-run/blocked); Grok Bot self-runs do not substitute for model-behavior evidence.
 
 ## Important Boundaries
 

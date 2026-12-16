@@ -17,7 +17,7 @@ license: GPL-2.0-only
 只为未决问题选读：[Java](references/java.md)、[Python](references/python.md)、[Go](references/go.md)、[Rust](references/rust.md)、[C](references/c.md)、[C++](references/cpp.md)、[C#](references/csharp.md)。混合或未明查[索引](references/languages.md)。
 
 - 核对校验、身份、权限、事务和错误语义。跨模块、重试或状态变更追踪[调用链](references/architecture.md)到提交点，验证失败后的实际状态。契约变化同步定义、两端和测试。
-- 查询、导出、批写或迁移选读[数据与规模](references/data-and-scale.md)。避免循环查库、重复扫描；保持数据范围、分页、精确总数、顺序与同步语义。交付受影响的 SQL 或参数化模板。
+- 涉及读取、批写或迁移时选读[数据与规模](references/data-and-scale.md)。Java 数据访问、Mapper 或 SQL 改动按需配合[专项检查](references/data-access-lint.md)，开发前确认现有覆盖和改前版本。
 
 ## 验证与授权
 

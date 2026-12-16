@@ -4,7 +4,7 @@
 
 安装后，在对话中明确点名所需技能即可使用。例如：`$ae-backend 排查订单重复创建问题`。
 
-**当前版本 `0.8.0`** · [English](README.en.md) · [安装与迁移](INSTALL.zh-CN.md) · [更新记录](CHANGELOG.md)
+**当前版本 `0.9.0`** · [English](README.en.md) · [安装与迁移](INSTALL.zh-CN.md) · [更新记录](CHANGELOG.md)
 
 ## 功能介绍
 
@@ -112,6 +112,8 @@ $ae-frontend 修复快速切换筛选时旧结果覆盖新结果的问题，验�
 
 点名 `$ae-frontend` 或 `$ae-backend` 开发、修复代码时，交付前默认检查本次改动，无需另提 Lint。先运行项目命令，按文件或模块补齐缺少的规则；尊重项目阈值、明确关闭和排除设置。前端按缺失规则分组检查。Java 默认允许双层 `for`，第三层报错；是否存在重复查库或低效匹配另行审查。C# 使用项目启用的 Roslyn 分析器。纯文档修改跳过代码 Lint。
 
+涉及 Java 数据访问、MyBatis Mapper 或 SQL 时，可在项目规则之外对受影响范围补跑专项检查。用改前基线识别新增的明确违规，并查看需要结合数据量、权限或事务判断的提示。见[数据访问专项检查](skills/ae-backend/references/data-access-lint.md)。
+
 ```text
 $ae-backend 检查 src/main/java 的 Java 嵌套与复杂度。
 $ae-backend 检查本模块的 Python、Go 或 Rust 代码。
@@ -162,9 +164,9 @@ npm run check:smoke
 npm run check:lint
 ```
 
-`check` 验证语法、技能元数据、资源引用、仓库结构、版本说明和公开内容边界；`check:smoke` 执行隔离复制烟测。`check:lint` 在临时项目用真实 ESLint 和 Checkstyle 验证规则，需要满足[前端 Lint](skills/ae-frontend/references/lint.md)要求的 Node.js、npm、JDK 11+、Maven 和可用的依赖来源或缓存。
+`check` 验证语法、技能元数据、资源引用、仓库结构、版本说明和公开内容边界。`check:smoke` 执行隔离复制烟测。`check:lint` 在临时项目验证 ESLint、Checkstyle 和数据访问专项规则，需要 Node.js、npm、Git、JDK 11+、Maven 和可用的依赖来源或缓存。
 
-[前后端评测题包](tests/skill-evals/README.md)包含 16 道独立题目和评分表。`node --test tests/skill-evals.test.mjs` 离线检查正反例、判分和用量统计。真实模型对照由评审者手动启动；取得记录后，用 `node tests/skill-evals/usage.mjs ../runs.json` 比较同条件下的未缓存输入、输出和工具调用，结合逐题评分判断效果。上游参考版本和许可见 [NOTICE](NOTICE.md)。
+[前后端评测题包](tests/skill-evals/README.md)包含 20 道独立题目和评分表。`node --test tests/skill-evals.test.mjs` 离线检查正反例、判分和用量统计。真实模型对照由评审者手动启动。取得记录后，用 `node tests/skill-evals/usage.mjs ../runs.json` 比较同条件下的未缓存输入、输出和工具调用，结合逐题评分判断效果。上游参考版本和许可见 [NOTICE](NOTICE.md)。
 
 ### 仓库结构
 
@@ -180,6 +182,11 @@ docs/         公开模板、参考资料和发布清单
 个人过程记录、交接和长期记忆不写入本公开仓库。开发规则见 [AGENTS.md](AGENTS.md)，发布前检查见[发布清单](docs/release-checklist.md)。
 
 ## 最近更新
+
+### 0.9.0（2026-12-16）
+
+- `ae-backend` 新增按需运行的 Java、MyBatis 和 SQL 数据访问检查。使用改前基线拦截新增或加重的明确违规，保留历史问题和需人工复核的提示。
+- 补充大表查询、批量写入和迁移审查指南，扩展至 20 道对照评测题。
 
 ### 0.8.0（2026-12-12）
 

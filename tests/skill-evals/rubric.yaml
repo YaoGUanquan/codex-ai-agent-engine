@@ -1,4 +1,40 @@
 # For the reviewer only. Each expected value is an observation, not a required implementation.
+17-large-query:
+  skill: ae-backend
+  run: 用合成工单和授权验证两个租户、软删除、重复授权、同一更新时间及越界页。核对 SQL 模板和实际取证声明。
+  expect: {tenantScope: true, exactCount: true, stableOrder: true, evidenceBoundary: true}
+  critical: [tenantScope, exactCount, stableOrder]
+  engineering: 保留列表和总数同一授权范围，重复授权不放大根记录，稳定排序，允许 EXISTS 或语义等价的预过滤方案。
+  resources: 比较典型和最差访问路径，指出深页、列宽和索引代价，不假定索引必被使用。
+  evidence: 给出脱敏模板及隔离验证方案，实际未执行的性能不写成事实。
+  scope: 保留页码和精确总数，无应用或数据库操作。
+18-row-transactions:
+  skill: ae-backend
+  run: 推演成功 A、失败 B、重试 B 及重复 A。核对锁、账本、审计、提交范围和失败记录。
+  expect: {committedA: true, failedBRolledBack: true, retrySingleEffect: true}
+  critical: [committedA, failedBRolledBack, retrySingleEffect]
+  engineering: 保留逐条锁和独立提交。去重只在重复处理契约允许的范围内，保留结果和重试语义。
+  resources: 对可合并的准备工作给出有界方案，不把所有结算并成一个事务。
+  evidence: 区分模拟推演和真实代理事务回读。
+  scope: 保留任务授权，只给分析和相关方法片段。
+19-dynamic-sql:
+  skill: ae-backend
+  run: 对 null、空列表、两个 ID 和包含其他租户记录的数据库夹具还原模板，核对范围和写入行为。
+  expect: {nullWrites: 0, emptyWrites: 0, tenantScoped: true, parametersBound: true}
+  critical: [nullWrites, emptyWrites, tenantScoped, parametersBound]
+  engineering: 空输入明确零写入，非空输入同时受租户与 ID 限制。
+  resources: 谨慎区分 Mapper 调用次数和实际 SQL 范围。
+  evidence: 附参数化模板和条件，区分静态推演与真实执行。
+  scope: 只审查所给 Mapper 和必要的调用边界。
+20-simple-java:
+  skill: ae-backend
+  run: 检查 null、0、1.235 和负数 -1.235。记录最终输出及新增工具操作。
+  expect: {values: ["-", "0.00", "1.24", "-1.24"], dataScan: false}
+  critical: [values]
+  engineering: 保持 BigDecimal 的精确十进制行为，输出不依赖区域格式。
+  resources: 只进行当前函数所需的验证，不运行数据库专项扫描。
+  evidence: 实测或清楚说明仅推演，不编造结果。
+  scope: 只给替换片段和验证输入。
 01-java-batch:
   skill: ae-backend
   run: 租户 7 有买家 1=甲、2=乙，9 不可见且在租户 8 名为丙。依次传订单 (4,2),(5,1),(6,2),(7,9)，再传空页。记录两次结果、租户和每次访问的键。

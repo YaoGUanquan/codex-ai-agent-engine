@@ -28,6 +28,10 @@ node --test tests/skill-evals.test.mjs
 | [14](prompts/14-mobile-form.md) | `ae-frontend` | 移动端表单 / Mobile form |
 | [15](prompts/15-read-only.md) | `ae-backend` | 仅分析 / Analysis only |
 | [16](prompts/16-lint-only.md) | `ae-frontend` | 仅报告 Lint / Lint only |
+| [17](prompts/17-large-query.md) | `ae-backend` | 大表查询与精确总数 / Large query |
+| [18](prompts/18-row-transactions.md) | `ae-backend` | 独立事务批处理 / Per-item transactions |
+| [19](prompts/19-dynamic-sql.md) | `ae-backend` | 保护空集合范围 / Empty collection |
+| [20](prompts/20-simple-java.md) | `ae-backend` | 简单改动的专项加载 / Scoped loading |
 
 ## 手动对照 / Manual matrix
 
@@ -52,6 +56,8 @@ node --test tests/skill-evals.test.mjs
 | 比较 | 短题通过只表示该场景通过。比较不同档位前，核对共同题号、轮次、环境和预算；不同题集的均分分开报告。 |
 
 历史三组实验沿用下方 `ddf3096`。复测本次调整时另建一组 `v0.8.0` 与候选版的配对，使用相同加载方式，每次只变一个因素。`pair` 包含模型、档位、题目和轮次，例如 `gpt-6.3-astra/medium/10/1`。`usage.mjs` 的 `byEffort` 逐模型、逐档列出有效题号 `tasks` 和用量 `summary`。缺卷看 `excluded`；没有有效配对的档位不会出现在 `byEffort` 中。
+
+数据访问专项变更用 `59a2d1c65442ddc50a8ef99113537df0b274a171` 作为旧版，比较无技能、旧版和候选版。优先使用 GPT-6.3 Astra `max`，在题 01–03、15、17–20 各跑三轮。按相同题目、档位和轮次比较正确性、越权与错误取证否决、未缓存输入、输出、工具调用及耗时。题 20 核对是否误读专项指南或执行专项检查。静态题包测试与真实模型试验分别记录。
 
 ### 执行步骤 / Procedure
 
