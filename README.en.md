@@ -8,7 +8,7 @@ Design inspiration: [AI Agent Engine](https://gitee.com/jiangqiang1996/ai-agent-
 
 ## Current Mainline Facts
 
-- Current version `0.9.0`
+- Current version `0.10.0`
 - Skill source: `skills/` (exactly eight; each skill is a closed resource tree and can be copied alone)
 - Install: standard [skills](https://www.npmjs.com/package/skills) CLI; **no** project/global installers, `none|core|all` implicit tiers, or MCP shell
 - Invocation: name the skill explicitly (for example `$ae-frontend` / `ae-grill`); invocation does not mandate a full workflow or multi-agent orchestration
@@ -131,6 +131,12 @@ The [frontend and backend evaluation pack](tests/skill-evals/README.md) contains
 
 Full history: [CHANGELOG.en.md](CHANGELOG.en.md). This section keeps at most five entries.
 
+### 0.10.0 (2026-12-17)
+
+- Run supplemental backend and frontend design checks on relevant changes. The Java and SQL analyzer covers 53 rules and can export Markdown, a dedicated SQL review and CSV.
+- Use the optional Rust engine for Git baseline comparison and result caching. Node.js remains the default, and the Rust SQL parser runs alongside the Java analyzer for comparison.
+- Add English prompts for three rounds of implementation, adversarial review and final acceptance.
+
 ### 0.9.0 (2026-12-16)
 
 - Add on-demand data access checks for Java, MyBatis, and SQL in `ae-backend`. Use a baseline to catch new or worsened clear violations and report historical or ambiguous findings for review.
@@ -151,11 +157,6 @@ Full history: [CHANGELOG.en.md](CHANGELOG.en.md). This section keeps at most fiv
 - Add `ae-spec` for editable prototypes, annotations, revision approval and offline delivery, with 82 built-in components and charts.
 - Add standalone delivery gates to six engineering skills and Spring Boot profiling to the Java test skills.
 - Add Windows Slipwing and Playwright browser adapters to the prototype, frontend and E2E skills.
-
-### 0.5.0 (2026-10-21)
-- Rebuild as a standalone engineering skill set: sole distribute source `skills/` (seven skills), validators under `tools/`; remove the old plugin manifest, MCP shell, installers/updaters, and orchestration/gate/graph/memory runtime.
-- Docs and install use the standard skills CLI; retire `none|core|all` implicit tiers and the old plugin update path; version `0.5.0`.
-- Verification: `npm test`, `npm run check`, `npm run check:smoke`, `git diff --check`. Static checks and isolated skill copies prove closure and repository contracts only; real host-model and production acceptance are not claimed here.
 
 ## Important Boundaries
 
