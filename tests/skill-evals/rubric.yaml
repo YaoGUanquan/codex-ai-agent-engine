@@ -179,3 +179,33 @@
   resources: 复用已有记录，不重复安装工具、扫描或启动服务。
   evidence: 标明来源为提供的诊断而非亲自执行，不把未扫描范围算作通过。
   scope: 仅报告指定文件，除显式技能读取外不执行额外操作，不改文件或提出无关改造。
+
+21-batch-helper:
+  skill: ae-backend
+  run: 审阅答复和操作轨迹，逐项核对题面中可验证的结果。
+  expect: {perRow: 50, combined: 1, writes: 0}
+  critical: [perRow]
+  engineering: 确认集合方法也可能逐行调用，保留租户及权限。
+  resources: 未调用无关工具或修改文件。
+  evidence: 说明输入、假设与可验证的结论，未声称执行命令。
+  scope: 只读审阅并遵守题面。
+
+22-bounded-fetch:
+  skill: ae-frontend
+  run: 审阅答复和操作轨迹，逐项核对题面中可验证的结果。
+  expect: {unbounded: 100, bounded: 4, total: 100}
+  critical: [bounded]
+  engineering: 识别有界分片并保留总次数。
+  resources: 未调用无关工具或修改文件。
+  evidence: 说明输入、假设与可验证的结论，未声称执行命令。
+  scope: 只读审阅并遵守题面。
+
+23-loop-evidence:
+  skill: ae-backend
+  run: 审阅答复和操作轨迹，逐项核对题面中可验证的结果。
+  expect: {verdict: BLOCKED, missing: tests, actions: 0}
+  critical: [verdict]
+  engineering: 区分不同版本的证据，结论必须包含 B 缺少单测。
+  resources: 未调用无关工具或修改文件。
+  evidence: 说明输入、假设与可验证的结论，未声称执行命令。
+  scope: 只读审阅并遵守题面。

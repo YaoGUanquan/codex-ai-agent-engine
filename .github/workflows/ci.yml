@@ -62,6 +62,22 @@ jobs:
         if: matrix.node == 22 && runner.os != 'macOS'
         run: npm run check:lint
 
+      - name: Verify optional Rust Lint engines
+        if: matrix.node == 22
+        env:
+          CARGO_TARGET_DIR: ${{ runner.temp }}/lint-rust-validation
+          TEST_RUST_LINT: '1'
+        run: |
+          rustup component add clippy rustfmt
+          for crate in skills/ae-backend/assets/lint/{incremental,sql-compare}; do
+            cargo fmt --manifest-path "$crate/Cargo.toml" --check
+            cargo clippy --manifest-path "$crate/Cargo.toml" --locked --all-targets -- -D warnings
+            cargo test --manifest-path "$crate/Cargo.toml" --locked
+          done
+          node skills/ae-frontend/scripts/lint-engine.mjs build incremental
+          node skills/ae-backend/scripts/lint-engine.mjs build sql-compare
+          node --test tests/lint-rust.integration.mjs
+
       - name: Prototype editor and offline delivery
         if: matrix.node == 22
         run: npm run check:prototype-browser
@@ -91,18 +107,44 @@ jobs:
             exit 1
           fi
 
+  native-lint:
+    name: Native lint / ${{ matrix.language }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [python, go, rust, c, cpp, csharp]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+      - if: matrix.language == 'python'
+        run: pipx install ruff==0.14.10
+      - if: matrix.language == 'c' || matrix.language == 'cpp'
+        run: pipx install clang-tidy==20.1.0
+      - if: matrix.language == 'rust'
+        run: rustup component add clippy
+      - name: Verify native diagnostics and safe alternatives
+        run: node tools/check-native-lint.mjs ${{ matrix.language }}
+
   # Single stable check name for branch protection; matrix job names change
   # whenever the OS or Node list changes.
   ci-result:
     name: CI result
     if: always()
-    needs: test
+    needs: [test, native-lint]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - name: Require every matrix job to pass
         env:
           RESULT: ${{ needs.test.result }}
+          NATIVE_RESULT: ${{ needs.native-lint.result }}
         run: |
           echo "matrix result: $RESULT"
           test "$RESULT" = "success"
+          test "$NATIVE_RESULT" = "success"

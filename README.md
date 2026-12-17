@@ -4,7 +4,7 @@
 
 安装后，在对话中明确点名所需技能即可使用。例如：`$ae-backend 排查订单重复创建问题`。
 
-**当前版本 `0.9.0`** · [English](README.en.md) · [安装与迁移](INSTALL.zh-CN.md) · [更新记录](CHANGELOG.md)
+**当前版本 `0.10.0`** · [English](README.en.md) · [安装与迁移](INSTALL.zh-CN.md) · [更新记录](CHANGELOG.md)
 
 ## 功能介绍
 
@@ -112,7 +112,7 @@ $ae-frontend 修复快速切换筛选时旧结果覆盖新结果的问题，验�
 
 点名 `$ae-frontend` 或 `$ae-backend` 开发、修复代码时，交付前默认检查本次改动，无需另提 Lint。先运行项目命令，按文件或模块补齐缺少的规则；尊重项目阈值、明确关闭和排除设置。前端按缺失规则分组检查。Java 默认允许双层 `for`，第三层报错；是否存在重复查库或低效匹配另行审查。C# 使用项目启用的 Roslyn 分析器。纯文档修改跳过代码 Lint。
 
-涉及 Java 数据访问、MyBatis Mapper 或 SQL 时，可在项目规则之外对受影响范围补跑专项检查。用改前基线识别新增的明确违规，并查看需要结合数据量、权限或事务判断的提示。见[数据访问专项检查](skills/ae-backend/references/data-access-lint.md)。
+涉及数据访问、异步并发、资源、请求或生命周期的改动会按项目覆盖情况补跑[后端设计检查](skills/ae-backend/references/lint.md)或[前端设计检查](skills/ae-frontend/references/lint.md)。[Java 与 SQL 专项](skills/ae-backend/references/data-access-lint.md)覆盖 53 条规则。用 `--json` 查看增量和覆盖缺口，用 `--report-dir` 导出 Markdown 和 CSV。需要三轮实施、纠偏和验收时可选用[后端](skills/ae-backend/references/engineering-loops.md)或[前端](skills/ae-frontend/references/engineering-loops.md)英文模板。
 
 ```text
 $ae-backend 检查 src/main/java 的 Java 嵌套与复杂度。
@@ -183,6 +183,12 @@ docs/         公开模板、参考资料和发布清单
 
 ## 最近更新
 
+### 0.10.0（2026-12-17）
+
+- 前后端按改动范围补跑设计检查。Java 与 SQL 专项覆盖 53 条规则，可导出 Markdown、SQL 专项和 CSV。
+- Rust 可选引擎支持 Git 基线比较与结果缓存。Node.js 仍是默认入口，Rust SQL 解析用于对照，Java 继续生成正式诊断。
+- 新增前后端英文三轮 Loop 模板，用于实施、反例纠偏和最终验收。
+
 ### 0.9.0（2026-12-16）
 
 - `ae-backend` 新增按需运行的 Java、MyBatis 和 SQL 数据访问检查。使用改前基线拦截新增或加重的明确违规，保留历史问题和需人工复核的提示。
@@ -204,12 +210,6 @@ docs/         公开模板、参考资料和发布清单
 - 新增 `ae-spec`，支持可编辑原型、批注、修订确认和离线交付，内置 82 个组件与图表。
 - 六个开发和测试技能分别提供交付门槛。Java 测试技能新增 Spring Boot 项目画像。
 - 原型、前端和两种端到端测试技能可调用 Windows Slipwing 或 Playwright 进行浏览器验收。
-
-### 0.5.0（2026-10-21）
-
-- 改为七项可独立安装和使用的工程技能。
-- 使用标准 skills CLI 安装，替代旧插件和专用安装、更新脚本。
-- 移除旧版的隐式调用档位和编排运行机制，保留明确点名后的技能调用。
 
 完整版本历史与迁移背景见 [CHANGELOG.md](CHANGELOG.md)。
 

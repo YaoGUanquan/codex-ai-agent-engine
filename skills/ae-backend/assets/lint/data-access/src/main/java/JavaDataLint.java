@@ -60,6 +60,7 @@ final class JavaDataLint extends TreePathScanner<Void, Void> {
     private final List<String> loops = new ArrayList<>();
     private final List<String> collections = new ArrayList<>();
     private ClassTree owner;
+    private Map<String, List<MethodTree>> methodIndex = Map.of();
     private Map<String, String> fields = Map.of();
     private String member = "<initializer>";
     private boolean guarded;
@@ -67,6 +68,7 @@ final class JavaDataLint extends TreePathScanner<Void, Void> {
     private boolean manyRead;
     private int callbacks;
     private int uncertainCallbacks;
+    private boolean transactional;
 
     private JavaDataLint(DataLint lint, Trees trees, CompilationUnitTree unit, Catalog catalog, SqlDataLint sql, MapperLint mapper) {
         this.lint = lint;
@@ -174,10 +176,13 @@ final class JavaDataLint extends TreePathScanner<Void, Void> {
         Map<String, String> before = new HashMap<>(variables);
         variables.clear();
         owner = tree;
+        Map<String, List<MethodTree>> previousIndex = methodIndex;
+        methodIndex = RowFlow.index(tree);
         for (Tree field : tree.getMembers()) if (field instanceof VariableTree) variable((VariableTree) field);
         fields = new HashMap<>(variables);
         super.visitClass(tree, unused);
         owner = previous;
+        methodIndex = previousIndex;
         fields = previousFields;
         variables.clear();
         variables.putAll(before);
@@ -196,11 +201,22 @@ final class JavaDataLint extends TreePathScanner<Void, Void> {
         boolean priorDistinct = distinct;
         boolean priorManyRead = manyRead;
         String body = tree.getBody() == null ? "" : tree.getBody().toString();
+        boolean wasTransactional = transactional;
+        transactional = (tree.getModifiers() + " " + owner.getModifiers()).contains("Transactional");
+        if (tree.getParameters().stream().anyMatch(p -> p.getType().toString().matches(".*\\b(IPage|Page|Pageable)\\b.*")))
+            mapper.pages.add(types.namespace + className + "." + tree.getName());
+        if (tree.getBody() != null) {
+            Map<String, Boolean> receivers = new HashMap<>();
+            fields.forEach((key, value) -> addReceiver(receivers, key, value));
+            tree.getParameters().forEach(p -> addReceiver(receivers, p.getName().toString(), p.getType().toString()));
+            if (!receivers.isEmpty()) new RowFlow(lint, this::site, receivers, methodIndex).inspect(tree);
+        }
         guarded |= GUARDED.matcher(tree.getModifiers() + " " + owner.getModifiers() + " " + body).find();
         distinct = DISTINCT.matcher(body).find();
         manyRead = MANY_READ.matcher(body).find();
         tree.getModifiers().getAnnotations().forEach(this::annotation);
         super.visitMethod(tree, unused);
+        transactional = wasTransactional;
         guarded = prior;
         distinct = priorDistinct;
         manyRead = priorManyRead;
@@ -228,7 +244,18 @@ final class JavaDataLint extends TreePathScanner<Void, Void> {
         else sql.inspect(site(annotation), text, false, false, List.of());
     }
 
-    private static boolean literals(Tree value, List<String> parts) {
+    private boolean literals(Tree value, List<String> parts) {
+        if (value instanceof BinaryTree && value.getKind() == Tree.Kind.PLUS) {
+            var binary = (BinaryTree) value;
+            return literals(binary.getLeftOperand(), parts) && literals(binary.getRightOperand(), parts);
+        }
+        if (value instanceof IdentifierTree) {
+            for (Tree field : owner.getMembers()) if (field instanceof VariableTree) {
+                VariableTree constant = (VariableTree) field;
+                if (constant.getName().contentEquals(value.toString()) && constant.getInitializer() instanceof LiteralTree)
+                    return literals(constant.getInitializer(), parts);
+            }
+        }
         if (value instanceof LiteralTree && ((LiteralTree) value).getValue() instanceof String)
             return parts.add((String) ((LiteralTree) value).getValue());
         if (value instanceof NewArrayTree && ((NewArrayTree) value).getInitializers() != null)
@@ -343,6 +370,44 @@ final class JavaDataLint extends TreePathScanner<Void, Void> {
         return catalog.recognized(types.resolve(type), new HashSet<>());
     }
 
+    private void addReceiver(Map<String, Boolean> receivers, String key, String type) {
+        boolean known = recognized(type);
+        if (known || type.matches("(?i).*(mapper|repository|dao)(?:<.*>)?")) receivers.put(key, known);
+    }
+
+    private String guard(ExpressionTree condition, boolean positive) {
+        String text = condition.toString().replaceAll("[()\\s]", "");
+        if (text.startsWith("!")) { positive = !positive; text = text.substring(1); }
+        if (text.endsWith("==null")) positive = !positive;
+        text = text.replaceFirst("[!=]=null$", "");
+        if (!text.matches("[\\w$.]+")) return "";
+        return (positive ? "" : "!") + text;
+    }
+
+    private String guards() {
+        List<String> result = new ArrayList<>();
+        var path = getCurrentPath();
+        while (path.getParentPath() != null) {
+            Tree child = path.getLeaf();
+            path = path.getParentPath();
+            Tree parent = path.getLeaf();
+            if (parent instanceof CatchTree) result.add("catch");
+            if (parent instanceof IfTree) {
+                IfTree branch = (IfTree) parent;
+                if (child != branch.getCondition()) result.add(guard(branch.getCondition(), child == branch.getThenStatement()));
+            }
+            if (parent instanceof ConditionalExpressionTree) {
+                ConditionalExpressionTree branch = (ConditionalExpressionTree) parent;
+                if (child != branch.getCondition()) result.add(guard(branch.getCondition(), child == branch.getTrueExpression()));
+            }
+            if (child instanceof LambdaExpressionTree && parent instanceof MethodInvocationTree) {
+                ExpressionTree select = ((MethodInvocationTree) parent).getMethodSelect();
+                result.add("callback:" + types.resolve(declaredType(receiver(select))) + "." + name(select));
+            }
+        }
+        return String.join(" ", result);
+    }
+
     private boolean collectionInput(String args) {
         for (String argument : args.split(",\\s*")) {
             if (isCollection(argument.strip())) return true;
@@ -364,6 +429,16 @@ final class JavaDataLint extends TreePathScanner<Void, Void> {
         String type = types.resolve(declared);
         boolean known = recognized(declared);
         boolean plausible = known || declared.matches("(?i).*(mapper|repository|dao|jdbctemplate)(?:<.*>)?");
+        if (!viaHelper && !receiver.isEmpty()) {
+            lint.emit("internal", "CALL", site(tree), tree.toString(), type + "." + operation, List.of(), guards());
+        }
+        if (plausible && operation.matches("saveBatch|saveAll|insertBatch|batchUpdate|deleteBatchIds|deleteByIds")) {
+            if (transactional && repeated()) finding("review", "WRITE008", tree, operation, "Check lock lifetime across batches in this transaction.");
+            if (getCurrentPath().getParentPath().getLeaf() instanceof ExpressionStatementTree)
+                finding("review", "WRITE009", tree, operation, "Verify affected rows, failures and version protection for this batch.");
+        }
+        if (plausible && operation.matches("update|delete") && args.matches("(?s).*\\b(?:Wrapper|Wrappers|QueryWrapper|UpdateWrapper)\\b.*"))
+            finding("review", "WRITE003", tree, operation, "Check empty or optional wrapper predicates.");
         if (known || plausible && catalog.methods.containsKey(type)) mapper.call(type, operation, site(tree));
         if (BATCH.contains(operation) || operation.matches("(?i).*(?:batch|bulk|allById).*")) return;
         String rule = OPERATIONS.get(operation);
@@ -435,10 +510,8 @@ final class JavaDataLint extends TreePathScanner<Void, Void> {
     private void helper(MethodInvocationTree tree, String operation) {
         if (owner == null) return;
         MethodTree target = null;
-        for (Tree item : owner.getMembers()) {
-            if (!(item instanceof MethodTree)) continue;
-            MethodTree candidate = (MethodTree) item;
-            if (!candidate.getName().contentEquals(operation) || candidate.getParameters().size() != tree.getArguments().size()) continue;
+        for (MethodTree candidate : methodIndex.getOrDefault(operation, List.of())) {
+            if (candidate.getParameters().size() != tree.getArguments().size()) continue;
             if (target != null) return;
             target = candidate;
         }

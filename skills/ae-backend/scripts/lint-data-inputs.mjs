@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process'
 import { lstatSync, readFileSync, readdirSync, realpathSync } from 'node:fs'
 import { isAbsolute, relative, resolve, sep } from 'node:path'
 
-const supported = /\.(?:java|sql|xml)$/
+const defaults = /\.(?:java|sql|xml)$/
 const omit = new Set(['.git', '.gradle', 'node_modules', 'target', 'build'])
 const maxFile = 4 * 1024 * 1024
 const maxTotal = 96 * 1024 * 1024
@@ -18,8 +18,8 @@ export function rootPath(root, path) {
   return name.split(sep).join('/')
 }
 
-function git(cwd, args, optional = false, input) {
-  const result = spawnSync('git', ['--no-optional-locks', ...args], {
+function git(cwd, args, optional = false, input, engine) {
+  const result = engine ? engine.git(cwd, args, input) : spawnSync('git', ['--no-optional-locks', ...args], {
     cwd, input, timeout: 30_000, maxBuffer: input ? maxTotal + 8 * 1024 * 1024 : 16 * 1024 * 1024,
   })
   if (!result.error && result.status === 0) return result.stdout
@@ -27,8 +27,8 @@ function git(cwd, args, optional = false, input) {
   throw Error(`Git failed to read ${args[0] === 'rev-parse' ? 'the baseline revision' : 'the scoped inputs'}`)
 }
 
-function gitPaths(cwd, scopes) {
-  return git(cwd, ['--literal-pathspecs', 'ls-files', '-z', '--cached', '--others', '--exclude-standard', '--', ...scopes.map(scope => scope || '.')])
+function gitPaths(cwd, scopes, engine) {
+  return git(cwd, ['--literal-pathspecs', 'ls-files', '-z', '--cached', '--others', '--exclude-standard', '--', ...scopes.map(scope => scope || '.')], false, undefined, engine)
     .toString('utf8').split('\0').filter(Boolean)
 }
 
@@ -59,15 +59,15 @@ function currentFile(root, path) {
   return readFileSync(absolute)
 }
 
-function selected(path, scopes, excludes) {
+function selected(path, scopes, excludes, supported) {
   return supported.test(path) && inside(path, scopes) && !inside(path, excludes)
 }
 
-function gitBlobs(root, ids) {
+function gitBlobs(root, ids, engine) {
   if (!ids.length) return new Map()
   const objectIds = [...new Set(ids)]
   const input = `${objectIds.join('\n')}\n`
-  const metadata = git(root, ['cat-file', '--batch-check'], false, input).toString('ascii').trimEnd().split('\n')
+  const metadata = git(root, ['cat-file', '--batch-check'], false, input, engine).toString('ascii').trimEnd().split('\n')
   let total = 0
   const lengths = metadata.map((line, index) => {
     const [id, type, bytes] = line.split(' ')
@@ -78,7 +78,7 @@ function gitBlobs(root, ids) {
     return length
   })
   if (lengths.length !== objectIds.length) throw Error('Incomplete baseline Git metadata')
-  const data = git(root, ['cat-file', '--batch'], false, input)
+  const data = git(root, ['cat-file', '--batch'], false, input, engine)
   const blobs = new Map()
   let cursor = 0
   for (const [index, id] of objectIds.entries()) {
@@ -106,27 +106,29 @@ function load(root, paths, read) {
   return result
 }
 
-function gitBaseline(root, revision, scopes, excludes) {
-  const commit = git(root, ['rev-parse', '--verify', '--end-of-options', `${revision}^{commit}`]).toString('utf8').trim()
+function gitBaseline(root, revision, scopes, excludes, supported, engine) {
+  const commit = git(root, ['rev-parse', '--verify', '--end-of-options', `${revision}^{commit}`], false, undefined, engine).toString('utf8').trim()
   if (!/^[a-f0-9]{40,64}$/.test(commit)) throw Error('Invalid baseline revision')
   const treeScopes = scopes.includes('') ? [] : scopes
-  const entries = git(root, ['--literal-pathspecs', 'ls-tree', '-rz', commit, '--', ...treeScopes])
+  const entries = git(root, ['--literal-pathspecs', 'ls-tree', '-rz', commit, '--', ...treeScopes], false, undefined, engine)
     .toString('utf8').split('\0').filter(Boolean)
   const blobs = new Map()
   for (const entry of entries) {
     const boundary = entry.indexOf('\t')
     const path = entry.slice(boundary + 1)
-    if (!selected(path, scopes, excludes)) continue
+    if (!selected(path, scopes, excludes, supported)) continue
     const header = /^100[67][45][45] blob ([a-f0-9]{40,64})$/.exec(entry.slice(0, boundary))
     if (!header) throw Error(`Expected a regular baseline input ${JSON.stringify(path)}`)
     blobs.set(path, header[1])
   }
-  const contents = gitBlobs(root, [...blobs.values()])
-  return load(root, blobs.keys(), path => contents.get(blobs.get(path)))
+  const contents = gitBlobs(root, [...blobs.values()], engine)
+  const files = load(root, blobs.keys(), path => contents.get(blobs.get(path)))
+  files.gitObjects = blobs
+  return files
 }
 
-export function readInputs(cwd, paths, context, exclude, revision) {
-  const checkout = git(cwd, ['rev-parse', '--show-toplevel'], true)
+export function readInputs(cwd, paths, context, exclude, revision, supported = defaults, engine) {
+  const checkout = git(cwd, ['rev-parse', '--show-toplevel'], true, undefined, engine)
   if (revision && !checkout) throw Error('A Git baseline requires a repository')
   const root = checkout ? realpathSync.native(checkout.toString('utf8').trimEnd()) : cwd
   const resolveScopes = values => [...new Set(values.map(path => rootPath(root, resolve(cwd, path))))].sort()
@@ -134,8 +136,8 @@ export function readInputs(cwd, paths, context, exclude, revision) {
   const auxiliary = resolveScopes(context)
   const excludes = resolveScopes(exclude)
   const scopes = [...new Set([...primary, ...auxiliary])]
-  const pathsHere = checkout ? gitPaths(root, scopes) : walk(root, scopes)
-  const current = load(root, [...pathsHere].filter(path => selected(path, scopes, excludes)), path => currentFile(root, path))
-  const previous = revision ? gitBaseline(root, revision, scopes, excludes) : null
+  const pathsHere = checkout ? gitPaths(root, scopes, engine) : walk(root, scopes)
+  const current = load(root, [...pathsHere].filter(path => selected(path, scopes, excludes, supported)), path => currentFile(root, path))
+  const previous = revision ? gitBaseline(root, revision, scopes, excludes, supported, engine) : null
   return { root, primary, auxiliary, excludes, current, previous }
 }

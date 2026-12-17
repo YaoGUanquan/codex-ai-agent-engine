@@ -1,6 +1,6 @@
 {
   "name": "ai-agent-engine-codex",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "private": false,
   "type": "module",
   "description": "Eight independent engineering skills for prototypes, requirements, development and testing.",
@@ -11,7 +11,7 @@
     "check:syntax": "node tools/check-syntax.mjs",
     "check:contracts": "node tools/validate.mjs && node tools/check-repository.mjs && node tools/check-release-notes.mjs && node tools/check-public-content.mjs",
     "check:smoke": "node tools/check-smoke.mjs",
-    "check:lint": "node --test tests/lint.integration.mjs tests/data-lint.integration.mjs",
+    "check:lint": "node --test tests/lint.integration.mjs tests/data-lint.integration.mjs tests/design.integration.mjs tests/lint-rust.integration.mjs",
     "check:prototype-browser": "node tools/check-prototype-browser.mjs",
     "check:all": "npm test && npm run check && npm run check:smoke && npm run check:lint"
   },

@@ -1,5 +1,5 @@
 [lint]
-select = ["B006", "B023", "C901", "PLR1702"]
+select = ["B006", "B023", "C901", "PLR1702", "ASYNC210"]
 preview = true
 explicit-preview-rules = true
 

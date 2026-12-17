@@ -8,7 +8,7 @@ Design inspiration: [AI Agent Engine](https://gitee.com/jiangqiang1996/ai-agent-
 
 ## Current Mainline Facts
 
-- Current version `0.9.0`
+- Current version `0.10.0`
 - Skill source: `skills/` (exactly eight; each skill is a closed resource tree and can be copied alone)
 - Install: standard [skills](https://www.npmjs.com/package/skills) CLI; **no** project/global installers, `none|core|all` implicit tiers, or MCP shell
 - Invocation: name the skill explicitly (for example `$ae-frontend` / `ae-grill`); invocation does not mandate a full workflow or multi-agent orchestration
@@ -84,7 +84,7 @@ Development and test skills normally report checks in the conversation. Use `gat
 
 Calling `$ae-backend` or `$ae-frontend` for a code change runs project checks and supplements missing rules on affected sources. Project thresholds, disabled rules and exclusions take precedence. Frontend files with the same missing rules are checked together. Java allows two nested `for` loops by default and flags a third; review repeated lookups and queries separately. Documentation-only changes skip code lint. C# uses the project's enabled Roslyn analyzers. See the [backend](skills/ae-backend/references/lint.md) and [frontend](skills/ae-frontend/references/lint.md) instructions and [language-specific checks](skills/ae-backend/references/languages.md).
 
-For Java data calls, MyBatis mappings or SQL changes, use the [offline data access checks](skills/ae-backend/references/data-access-lint.md) to cover gaps in the project's tools. Compare against the starting state to catch new violations and review findings that depend on data size, permissions or transactions.
+Relevant changes trigger missing [backend](skills/ae-backend/references/lint.md) or [frontend](skills/ae-frontend/references/lint.md) design checks. The [Java and SQL analyzer](skills/ae-backend/references/data-access-lint.md) covers 53 rules. Use `--json` for incremental diagnostics and coverage, or `--report-dir` for Markdown and CSV. Optional three-round prompts cover implementation, adversarial review and acceptance for [backend](skills/ae-backend/references/engineering-loops.md) and [frontend](skills/ae-frontend/references/engineering-loops.md) work.
 
 After publication, update a tracked installation with `npx skills update -p` (project) or `-g` (global), check the installed files and invoke the skill in a fresh session. Update pinned references first. Reinstall local path sources, recopy manually installed folders in full, and merge personal external configurations separately. Project build and CI integration is opt-in.
 
@@ -131,6 +131,12 @@ The [frontend and backend evaluation pack](tests/skill-evals/README.md) contains
 
 Full history: [CHANGELOG.en.md](CHANGELOG.en.md). This section keeps at most five entries.
 
+### 0.10.0 (2026-12-17)
+
+- Run supplemental backend and frontend design checks on relevant changes. The Java and SQL analyzer covers 53 rules and can export Markdown, a dedicated SQL review and CSV.
+- Use the optional Rust engine for Git baseline comparison and result caching. Node.js remains the default, and the Rust SQL parser runs alongside the Java analyzer for comparison.
+- Add English prompts for three rounds of implementation, adversarial review and final acceptance.
+
 ### 0.9.0 (2026-12-16)
 
 - Add on-demand data access checks for Java, MyBatis, and SQL in `ae-backend`. Use a baseline to catch new or worsened clear violations and report historical or ambiguous findings for review.
@@ -151,11 +157,6 @@ Full history: [CHANGELOG.en.md](CHANGELOG.en.md). This section keeps at most fiv
 - Add `ae-spec` for editable prototypes, annotations, revision approval and offline delivery, with 82 built-in components and charts.
 - Add standalone delivery gates to six engineering skills and Spring Boot profiling to the Java test skills.
 - Add Windows Slipwing and Playwright browser adapters to the prototype, frontend and E2E skills.
-
-### 0.5.0 (2026-10-21)
-- Rebuild as a standalone engineering skill set: sole distribute source `skills/` (seven skills), validators under `tools/`; remove the old plugin manifest, MCP shell, installers/updaters, and orchestration/gate/graph/memory runtime.
-- Docs and install use the standard skills CLI; retire `none|core|all` implicit tiers and the old plugin update path; version `0.5.0`.
-- Verification: `npm test`, `npm run check`, `npm run check:smoke`, `git diff --check`. Static checks and isolated skill copies prove closure and repository contracts only; real host-model and production acceptance are not claimed here.
 
 ## Important Boundaries
 

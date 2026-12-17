@@ -4,6 +4,13 @@ This file is the complete release history of AI Agent Engine for Codex (since 0.
 
 中文版本: [CHANGELOG.md](CHANGELOG.md)
 
+### 0.10.0 (2026-12-17)
+
+- Run supplemental design checks on relevant backend and frontend changes, including async work, concurrency, resource cleanup, requests and lifecycle. Honor existing coverage and explicit disables.
+- Cover 53 rules for Java, MyBatis and SQL. Expand row-by-row query, batch write, migration and architecture checks, with optional project rules for read models and approved fallbacks. Keep terminal and JSON output and add summary, SQL review and CSV exports.
+- Add an optional Rust engine for Git baselines, diagnostic comparison, content fingerprints and result caching. Keep the default Node.js path. The Rust SQL parser runs in comparison mode, and the Java analyzer continues to produce the official diagnostics.
+- Add English prompts for three rounds of implementation, adversarial review and final acceptance to the frontend and backend skills, with three new evaluation tasks.
+
 ### 0.9.0 (2026-12-16)
 
 - Add offline data access checks in `ae-backend` for repeated Java CRUD, dynamic MyBatis predicates, and unbounded SQL writes. Existing project rules, exclusions, and explicit disables take precedence. Without a baseline, checks default to reporting.

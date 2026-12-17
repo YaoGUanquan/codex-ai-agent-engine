@@ -74,14 +74,24 @@ final class SqlDataLint {
 
     void inspect(DataLint.Site site, String raw, boolean dynamic, boolean optionalVariant, List<String> dependencies) {
         if (raw.isBlank()) return;
-        if (raw.length() > 512_000 || raw.contains("${")) {
+        if (raw.length() > 512_000) {
             gap(site, "SQL template is too large or contains runtime substitution.", dependencies);
             return;
         }
         String input = raw.replaceAll("#\\{[^{}]*}", "?");
+        if (raw.contains("${")) {
+            gap(site, "Runtime interpolation prevents complete SQL analysis.", dependencies);
+            input = input.replaceAll("\\$\\{[^{}]*}", "?");
+            dynamic = true;
+        }
+        long start = System.nanoTime();
         try {
             var statements = CCJSqlParserUtil.parseStatements(input, parser -> parser.withTimeOut(1500));
+            long elapsed = System.nanoTime() - start;
             List<Integer> lines = site.member.equals("SQL script") ? statementLines(input) : List.of();
+            if (Boolean.getBoolean("compareSql")) lint.sqlSample(site, input,
+                    statements.stream().map(SqlDataLint::structure).collect(java.util.stream.Collectors.toList()),
+                    lines.size() == statements.size() ? lines : List.of(), elapsed, dynamic, optionalVariant);
             Map<String, Integer> occurrences = new HashMap<>();
             int index = 0;
             for (Statement statement : statements) {
@@ -89,12 +99,45 @@ final class SqlDataLint {
                 int occurrence = occurrences.merge(shape, 1, Integer::sum);
                 DataLint.Site located = lines.size() == statements.size()
                         ? new DataLint.Site(site.file, lines.get(index), site.member) : site;
+                lint.emit("internal", "TEMPLATE", located, shape, statement.toString(), dependencies);
                 inspectStatement(located, statement, shape + ":" + occurrence, dynamic, optionalVariant, dependencies);
                 index++;
             }
         } catch (JSQLParserException | RuntimeException failure) {
+            lint.sqlSample(site, input, List.of("failed"), List.of(), System.nanoTime() - start, dynamic, optionalVariant);
+            lint.emit("internal", "TEMPLATE", site, input, input, dependencies);
             gap(site, "SQL syntax or dialect could not be analyzed. Verify the generated statement separately.", dependencies);
         }
+    }
+
+    private static String structure(Statement statement) {
+        if (statement instanceof PlainSelect) {
+            PlainSelect select = (PlainSelect) statement;
+            return "select:" + (select.getWhere() != null ? "where" : "none") + ":"
+                    + (select.getLimit() != null || select.getFetch() != null || select.getTop() != null || select.getFirst() != null)
+                    + ":" + (select.getOffset() != null || select.getLimit() != null && select.getLimit().getOffset() != null)
+                    + ":" + (empty(select.getJoins()) ? 0 : select.getJoins().size())
+                    + ":" + (empty(select.getWithItemsList()) ? 0 : select.getWithItemsList().size())
+                    + ":" + (select.getGroupBy() != null) + ":" + (select.getDistinct() != null)
+                    + ":" + (select.getForMode() != null);
+        }
+        if (statement instanceof Update) {
+            Update update = (Update) statement;
+            return "update:" + unbounded(update.getWhere()) + ":" + (update.getLimit() != null) + ":" + single(update);
+        }
+        if (statement instanceof Delete) {
+            Delete delete = (Delete) statement;
+            return "delete:" + unbounded(delete.getWhere()) + ":" + (delete.getLimit() != null) + ":" + single(delete);
+        }
+        String sql = statement.toString().stripLeading().toLowerCase(Locale.ROOT);
+        if (sql.startsWith("insert ")) return "insert";
+        if (sql.startsWith("alter table ")) return "alter-table";
+        if (sql.startsWith("create index ") || sql.startsWith("create unique index ")) return "create-index";
+        if (sql.startsWith("drop index ")) return "drop-index";
+        if (sql.startsWith("drop table ")) return "drop-table";
+        if (sql.startsWith("truncate ")) return "truncate";
+        if (sql.startsWith("select ") || sql.startsWith("with ") || sql.startsWith("(")) return "set-query";
+        return "other";
     }
 
     static boolean predicateChanges(String typical, String minimal) {
@@ -153,8 +196,12 @@ final class SqlDataLint {
             if (!limited) review(site, "SQL001", shape, deps);
         }
         if (optionalVariant) review(site, "SQL012", shape, deps);
-        if (query.getOffset() != null || query.getLimit() != null && query.getLimit().getOffset() != null)
-            review(site, "SQL005", shape, deps);
+        Expression offset = query.getOffset() != null ? query.getOffset().getOffset()
+                : query.getLimit() == null ? null : query.getLimit().getOffset();
+        if (offset != null) {
+            boolean deep = !(offset instanceof LongValue) || ((LongValue) offset).getValue() >= Integer.getInteger("offset", 10000);
+            lint.emit("review", "SQL005", site, shape, deep ? REVIEW.get("SQL005") : "Verify stable ordering across offset pages.", deps, deep ? "deep" : "bounded");
+        }
         if (!empty(query.getJoins())) review(site, "SQL007", shape, deps);
     }
 

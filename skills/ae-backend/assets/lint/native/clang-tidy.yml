@@ -1,4 +1,4 @@
-Checks: '-*,readability-function-cognitive-complexity,readability-function-size'
+Checks: '-*,readability-function-cognitive-complexity,readability-function-size,clang-analyzer-unix.Malloc,clang-analyzer-unix.MallocSizeof,bugprone-dangling-handle'
 WarningsAsErrors: 'readability-function-cognitive-complexity,readability-function-size'
 CheckOptions:
   readability-function-cognitive-complexity.Threshold: '15'

@@ -10,7 +10,12 @@ linters:
     - bodyclose
     - gocyclo
     - nestif
+    - govet
+    - sqlclosecheck
   settings:
+    govet:
+      disable-all: true
+      enable: [lostcancel]
     gocyclo:
       min-complexity: 15
     nestif:

@@ -1,7 +1,8 @@
 import { spawnSync } from 'node:child_process'
-import { copyFileSync, mkdtempSync, rmSync, statSync } from 'node:fs'
+import { statSync, existsSync, readFileSync, cpSync, copyFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
-import { tmpdir } from 'node:os'
+import { dependencies, blocked, cached, hash } from './lint-report.mjs'
+import { design } from './lint-design.mjs'
 import { join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { rules } from '../assets/lint/eslint/rules.mjs'
@@ -59,36 +60,36 @@ async function supplement(paths, selected) {
 
 function lint(paths, selected) {
   const bundled = fileURLToPath(new URL('../assets/lint/eslint/', import.meta.url))
-  const workspace = mkdtempSync(join(tmpdir(), 'project-eslint-'))
-  try {
-    for (const file of ['package.json', 'package-lock.json', 'eslint.config.mjs', 'rules.mjs']) {
-      copyFileSync(join(bundled, file), join(workspace, file))
-    }
-    const args = ['ci', '--ignore-scripts', '--no-audit', '--no-fund']
-    const installed = process.platform === 'win32'
-      ? run('cmd.exe', ['/d', '/c', 'npm.cmd', ...args], { cwd: workspace })
-      : run('npm', args, { cwd: workspace })
-    if (installed !== 0) throw Error('Could not install the bundled ESLint dependencies')
-    const overrides = Object.keys(rules).filter(name => !selected.includes(name)).flatMap(name => ['--rule', name + ':off'])
-    return run(process.execPath, [
-      join(workspace, 'node_modules/eslint/bin/eslint.js'),
-      '--config', join(workspace, 'eslint.config.mjs'), '--exit-on-fatal-error', '--max-warnings', '0', ...overrides, '--', ...paths,
-    ])
-  } finally {
-    rmSync(workspace, { recursive: true, force: true })
-  }
+  const installed = dependencies(bundled)
+  const config = ['eslint.config.mjs', 'rules.mjs']
+  const workspace = cached(installed + config.map(file => hash(readFileSync(join(bundled, file)))).join(''), cwd => {
+    for (const file of config) copyFileSync(join(bundled, file), join(cwd, file))
+    cpSync(join(installed, 'node_modules'), join(cwd, 'node_modules'), { recursive: true })
+  }, dir => existsSync(join(dir, 'node_modules/eslint/bin/eslint.js')) && config.every(name => existsSync(join(dir, name))))
+  const overrides = Object.keys(rules).filter(name => !selected.includes(name)).flatMap(name => ['--rule', name + ':off'])
+  return run(process.execPath, [
+    join(workspace, 'node_modules/eslint/bin/eslint.js'),
+    '--config', join(workspace, 'eslint.config.mjs'), '--exit-on-fatal-error', '--max-warnings', '0', ...overrides, '--', ...paths,
+  ])
 }
 
-try {
-  const paths = process.argv.slice(2)
+function structural(paths) {
   const project = paths[0] === '--project'
   if (project) paths.shift()
   const selected = paths[0]?.startsWith('--only=') ? paths.shift().slice(7).split(',') : Object.keys(rules)
   if (!paths.length || selected.some(name => !Object.hasOwn(rules, name))) {
     throw Error('Usage: node lint.mjs [--project] [--only=rule,...] <source-path> ...')
   }
-  process.exitCode = project ? await supplement(paths, selected) : lint(paths, selected)
+  return project ? supplement(paths, selected) : lint(paths, selected)
+}
+
+const args = process.argv.slice(2)
+try {
+  process.exitCode = args.includes('--design') ? await design(args) : await structural(args)
 } catch (error) {
-  console.error(error.message)
-  process.exitCode = 2
+  if (args.includes('--design')) process.exitCode = blocked(error)
+  else {
+    console.error(error.message)
+    process.exitCode = 2
+  }
 }

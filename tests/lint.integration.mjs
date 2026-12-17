@@ -62,6 +62,12 @@ test('project ESLint supplements each file once, respecting overrides, ignores a
   assert.match(lint(2, 'invalid.js'), /invalid\.js:\d+:\d+ parser/)
   write('one.js', 'function run() { try { return work() } finally { close() } }')
   assert.match(lint(0, 'one.js', 'covered.js'), /covered\.js: all rules configured/)
+  write('one.js', 'Promise.all(rows.map(r => fetch(r.url)))')
+  write('two.js', '// eslint-disable-next-line design/FE002\nPromise.all(rows.map(r => fetch(r.url)))')
+  const flags = ['--project', '--design', '--only', 'FE002', '--json']
+  const design = JSON.parse(run(0, process.execPath, script, ...flags, 'one.js', 'two.js'))
+  assert.deepEqual(design.findings.map(hit => hit.path), ['one.js'])
+  assert.equal(JSON.parse(run(2, process.execPath, script, ...flags, 'excluded.js')).status, 'blocked')
 })
 
 test('Java accepts matrix traversal and rejects a third nested loop or a swallowed exception', t => {

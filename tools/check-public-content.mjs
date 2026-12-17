@@ -120,6 +120,7 @@ const SKIP_DIR_NAMES = new Set([
 ])
 
 const TEXT_EXT = new Set([
+  '.java', '.sql', '.xml', '.py', '.go', '.rs', '.c', '.h', '.cpp', '.hpp', '.cs', '.csproj', '.vue',
   '.md', '.mjs', '.js', '.cjs', '.ts', '.tsx', '.jsx', '.json', '.yml', '.yaml',
   '.toml', '.txt', '.sh', '.ps1', '.cmd', '.bat', '.css', '.html', '.svg',
   '.gitignore', '.gitattributes', '.cursorrules', '.npmrc', '.editorconfig',

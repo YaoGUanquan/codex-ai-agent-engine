@@ -14,6 +14,10 @@ import java.util.stream.Stream;
 final class DataLint {
     private final List<String> results = new ArrayList<>();
     private final Path root;
+    private final List<String> sqlSamples = new ArrayList<>();
+    private final boolean compareSql = Boolean.getBoolean("compareSql");
+    private int sampleBytes;
+    private int omittedSqlSamples;
 
     private DataLint(Path root) {
         this.root = root;
@@ -41,13 +45,30 @@ final class DataLint {
     }
 
     void emit(String level, String rule, Site site, String shape, String message, List<String> dependencies) {
+        emit(level, rule, site, shape, message, dependencies, "");
+    }
+
+    void emit(String level, String rule, Site site, String shape, String message, List<String> dependencies, String extra) {
         String identity = digest(String.join("\n", rule, site.file, site.member, shape));
         results.add(Stream.of(level, rule, site.file, Long.toString(site.line), site.member, identity, message,
-                String.join("\0", dependencies)).map(DataLint::encode).collect(Collectors.joining("\t")));
+                String.join("\0", dependencies), extra).map(DataLint::encode).collect(Collectors.joining("\t")));
     }
 
     void emit(String level, String rule, Site site, String shape, String message) {
         emit(level, rule, site, shape, message, List.of());
+    }
+
+    void sqlSample(Site site, String input, List<String> facts, List<Integer> lines, long nanos, boolean dynamic, boolean optionalVariant) {
+        if (!compareSql) return;
+        if (sqlSamples.size() >= 2000 || sampleBytes + input.length() > 4_000_000) {
+            omittedSqlSamples++;
+            return;
+        }
+        sampleBytes += input.length();
+        sqlSamples.add(Stream.of(site.file, Long.toString(site.line), input, String.join(";", facts),
+                Long.toString(nanos), Boolean.toString(dynamic), Boolean.toString(optionalVariant),
+                lines.stream().map(String::valueOf).collect(Collectors.joining(",")))
+                .map(DataLint::encode).collect(Collectors.joining("\t")));
     }
 
     String relative(Path file) {
@@ -75,6 +96,15 @@ final class DataLint {
     }
 
     public static void main(String[] args) throws IOException {
+        if (!Files.exists(Path.of("source-version"))) {
+            try {
+                var parser = net.sf.jsqlparser.parser.CCJSqlParserUtil.class;
+                Files.writeString(Path.of("parser-path"), Path.of(parser.getProtectionDomain().getCodeSource().getLocation().toURI()).toString());
+                return;
+            } catch (java.net.URISyntaxException invalid) {
+                throw new IOException(invalid);
+            }
+        }
         String source = Files.readString(Path.of("source-version")).strip();
         for (String name : List.of("current", "previous")) {
             Path root = Path.of(name).toAbsolutePath();
@@ -82,6 +112,10 @@ final class DataLint {
             DataLint lint = new DataLint(root);
             lint.scan(source);
             Files.write(Path.of(name + ".findings"), lint.results, StandardCharsets.UTF_8);
+            if (lint.compareSql) {
+                lint.sqlSamples.add(0, Integer.toString(lint.omittedSqlSamples));
+                Files.write(Path.of(name + ".sql-samples"), lint.sqlSamples, StandardCharsets.UTF_8);
+            }
         }
     }
 }
