@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { spawnSync } from 'node:child_process'
-import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { makeTempDir } from './helpers.mjs'
@@ -101,6 +101,25 @@ test('file baselines preserve ignored rules, resolution and machine-readable rep
   run(2, '--design', '--baseline', 'snapshot', '--skip', 'FE002', 'test.js')
   write('test.js', 'const bad = ;')
   run(2, '--design', '--full', 'test.js')
+})
+
+test('frontend design lint scans files from a Windows junction', { skip: process.platform !== 'win32' }, t => {
+  const dir = makeTempDir('design junction ')
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  const actual = join(dir, 'project')
+  const alias = join(dir, 'alias')
+  mkdirSync(actual)
+  symlinkSync(actual, alias, 'junction')
+  writeFileSync(join(actual, 'test.js'), ui[1][0])
+
+  const cli = join(skills, 'ae-frontend/scripts/lint.mjs')
+  const result = spawnSync(process.execPath, [cli, '--design', '--full', '--json', 'test.js'], {
+    cwd: alias, timeout: 180000, encoding: 'utf8',
+  })
+  assert.equal(result.status, 0, result.stderr + result.stdout)
+  const report = JSON.parse(result.stdout)
+  assert.equal(report.files, 1)
+  assert.ok(report.findings.some(item => item.rule === 'FE002' && item.path === 'test.js'))
 })
 
 const examples = {

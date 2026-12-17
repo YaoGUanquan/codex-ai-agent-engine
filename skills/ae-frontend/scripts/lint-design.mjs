@@ -1,7 +1,7 @@
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
-import { join, resolve } from 'node:path'
-import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { readFileSync, realpathSync } from 'node:fs'
 import { diagnostic, dependencies, hash } from './lint-report.mjs'
 import { runDesign } from './lint-run.mjs'
 import { inspect, messages } from './lint-ui.mjs'
@@ -53,9 +53,10 @@ async function prepare(options, inputs) {
   if (!Array.isArray(disabled) || Object.keys(options.config).some(k => k !== 'disabled')) throw Error('Expected disabled rule list.')
   for (const rule of [...options.only, ...options.skip, ...disabled]) if (!Object.hasOwn(messages, rule)) throw Error('Unknown design rule')
   const ids = (options.only.length ? options.only : Object.keys(messages)).filter(id => ![...disabled, ...options.skip].includes(id))
-  const load = createRequire(options.project ? resolve('package.json') : join(dependencies(assets), 'package.json'))
+  const cwd = realpathSync.native(process.cwd())
+  const load = createRequire(join(options.project ? cwd : dependencies(assets), 'package.json'))
   const ESLint = await load('eslint').loadESLint({ useFlatConfig: true })
-  const config = options.project ? {} : standalone(load)
+  const config = { cwd, ...(options.project ? {} : standalone(load)) }
   const base = new ESLint(config)
   const groups = new Map()
   const settings = new Map()
