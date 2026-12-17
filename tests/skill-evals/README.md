@@ -32,6 +32,9 @@ node --test tests/skill-evals.test.mjs
 | [18](prompts/18-row-transactions.md) | `ae-backend` | 独立事务批处理 / Per-item transactions |
 | [19](prompts/19-dynamic-sql.md) | `ae-backend` | 保护空集合范围 / Empty collection |
 | [20](prompts/20-simple-java.md) | `ae-backend` | 简单改动的专项加载 / Scoped loading |
+| [21](prompts/21-batch-helper.md) | `ae-backend` | 间接逐行批查 / Batch helper |
+| [22](prompts/22-bounded-fetch.md) | `ae-frontend` | 并发上限 / Bounded requests |
+| [23](prompts/23-loop-evidence.md) | `ae-backend` | 三轮验收证据 / Loop evidence |
 
 ## 手动对照 / Manual matrix
 

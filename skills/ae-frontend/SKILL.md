@@ -23,6 +23,8 @@ license: GPL-2.0-only
 
 ## 验证与交付
 
+涉及请求、列表计算、异步状态、订阅或组件生命周期时，按[设计检查](references/lint.md)自动补跑相关 `--design` 规则。先核对实际覆盖，仅补缺项。无关改动跳过专项。用户明确要求三轮 Loop、完整迭代或深度验收时，加载[三轮英文模板](references/engineering-loops.md)。
+
 修改代码默认跑项目 Lint，仅对受影响文件补跑缺失规则，保留阈值、关闭和排除设置；独立 Lint 需 Node.js 和 npm。纯文档免跑。跨模块契约、权限、持久化行为变更或明确要求门禁时，直接用[交付检查](references/delivery-gate.md)执行必跑项并生成报告。
 
 纯逻辑用同一实现实测正常值和失败边界。渲染或交互按[界面验证](references/ui-verification.md)操作，按设计稿或用途核对成品。按风险补类型检查、测试和构建，不削弱断言。

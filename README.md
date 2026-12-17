@@ -112,7 +112,7 @@ $ae-frontend 修复快速切换筛选时旧结果覆盖新结果的问题，验�
 
 点名 `$ae-frontend` 或 `$ae-backend` 开发、修复代码时，交付前默认检查本次改动，无需另提 Lint。先运行项目命令，按文件或模块补齐缺少的规则；尊重项目阈值、明确关闭和排除设置。前端按缺失规则分组检查。Java 默认允许双层 `for`，第三层报错；是否存在重复查库或低效匹配另行审查。C# 使用项目启用的 Roslyn 分析器。纯文档修改跳过代码 Lint。
 
-涉及 Java 数据访问、MyBatis Mapper 或 SQL 时，可在项目规则之外对受影响范围补跑专项检查。用改前基线识别新增的明确违规，并查看需要结合数据量、权限或事务判断的提示。见[数据访问专项检查](skills/ae-backend/references/data-access-lint.md)。
+涉及数据访问、异步并发、资源、请求或生命周期的改动会按项目覆盖情况补跑[后端设计检查](skills/ae-backend/references/lint.md)或[前端设计检查](skills/ae-frontend/references/lint.md)。[Java 与 SQL 专项](skills/ae-backend/references/data-access-lint.md)覆盖 53 条规则。用 `--json` 查看增量和覆盖缺口，用 `--report-dir` 导出 Markdown 和 CSV。需要三轮实施、纠偏和验收时可选用[后端](skills/ae-backend/references/engineering-loops.md)或[前端](skills/ae-frontend/references/engineering-loops.md)英文模板。
 
 ```text
 $ae-backend 检查 src/main/java 的 Java 嵌套与复杂度。
