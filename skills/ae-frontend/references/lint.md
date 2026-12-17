@@ -21,3 +21,42 @@ node "<技能目录>/scripts/lint.mjs" src/view.vue src/component.tsx
 模板支持 JS、TS、JSX、TSX 和 Vue 的脚本。ESLint 的 `no-unsafe-finally` 会报告在 finally 中覆盖先前返回值或异常的控制流，例如 `return`；只释放资源可以通过。`max-depth` 取 3，`complexity` 取 15，一个 switch 计一个决策点。这些阈值是本技能的默认值。复杂循环是否反复查找相同元素、批量读取是否适用由人工审查。
 
 需要个人配置时，将整个 [ESLint 配置目录](../assets/lint/eslint/) 复制到独立目录，保留规则、解析器配置与锁文件。在配置目录执行 `npm ci --ignore-scripts`，再从项目根用该目录的 ESLint 和 `--config` 指定该配置。更新技能后单独比较和合并个人改动。
+
+## 设计检查
+
+改动涉及数据访问、并发、资源、异步状态或组件生命周期时，先按文件核对生效规则、关闭项和排除项，自动补跑确认缺少的专项。无关改动跳过。结构检查和项目原生命令仍须单独执行。改前已有未提交变更或无 Git 时，先用 `--save-baseline <文件>` 保存，改后用 `--baseline <文件>` 比较。干净仓库用 `--base <改前提交>`。基线模式互斥，范围、配置和引擎须相同。无基线默认只报告，`--full` 严格检查全部明确违规。
+
+```sh
+node "<技能目录>/scripts/lint.mjs" --design --project --base HEAD --json src/Page.tsx src/View.vue
+node "<技能目录>/scripts/lint.mjs" --design --only FE001,FE002 --full src/list.ts
+```
+
+项目模式通过项目本地 ESLint 的 flat config 解析每个文件，保留行内抑制。独立模式从锁文件准备 ESLint 与 TS、Vue 解析器。调用前排除生成物和项目忽略项。若项目解析器不支持模板，记录未验证的模板范围。
+
+| 编号 | 按编号顺序检查 |
+| --- | --- |
+| FE001–004 | 逐条请求、无界并发、相同请求、串行等待 |
+| FE005–008 | 内存分页、嵌套匹配、渲染重复计算、深拷贝或序列化 |
+| FE009–012 | 旧请求写入、卸载后写入、旧请求关闭 loading、重复提交 |
+| FE013–016 | 失败转空数据、页长度替代总数、有效假值被替换、资源清理 |
+| VUE001–008 | 重复加载、深监听、computed 副作用、解构、watch 清理、key、模板计算、激活重订阅 |
+| REACT001–008 | 重复请求、不稳定依赖、渲染写状态、属性同步、effect 清理、key、渲染计算、重复订阅 |
+| ARCH001 | 同一请求或生命周期的组合风险 |
+
+这些规则提供复核线索。对请求乱序、并发上限、组件清理和实际渲染次数做行为验证。包装请求、跨文件状态、框架自动清理和自定义 Hook 可能改变结论。
+
+`--only` 和 `--skip` 接受逗号分隔的规则编号。可用 `--config <JSON文件>` 提供 `{"disabled":[]}`。`--exclude` 和 `--context` 可重复，后者只用于辅助分析。`--report-dir <目录>` 导出 `report.md` 与 `findings.csv`。`--json` 返回诊断、复核优先级、证据、`coverage` 与 `resolved`。退出码 0 表示没有阻断项或仅报告，1 表示明确违规，2 表示未能完成检查。出现覆盖缺口时说明具体范围，缺失必需证据时按[交付检查](delivery-gate.md)登记受阻。仅在用户要求反复验收时使用[三轮模板](engineering-loops.md)。
+
+## 可选 Rust 增量引擎
+
+从已安装的技能目录构建一次，随后在设计检查命令中选择 `--engine rust`。增量引擎需要 Rust 1.85 或更高版本。构建使用 `Cargo.lock`，产物保存在用户缓存目录，升级改动引擎源码后重新执行构建命令。
+
+```sh
+node "<技能目录>/scripts/lint-engine.mjs" build incremental
+```
+
+`--engine auto` 和 `--engine node` 使用随技能提供的 Node.js 实现。大型样本基准未达到自动切换的性能目标。显式选择 Rust 时，构建缺失或引擎运行失败会返回退出码 2。
+
+Rust 负责 Git 读取、诊断比较、文件内容指纹和结果缓存。普通静态检查继续调用原工具。`--no-cache` 可检验无结果缓存的行为。`--cache-stats` 在标准错误输出 JSON，报告命中、失效、本次重新分析的文件数和耗时。报告和退出码沿用原有约定。
+
+独立设计规则可以按文件复用结果，跨文件规则仍用整个作用域重新计算。Java 数据访问按完整输入集合缓存。前端 `--project` 和后端 SQL 解析器对照模式每次重新分析。结果缓存位于用户 `.cache/design-lint/results-v1`，按项目和版本隔离，保存诊断及摘要，容量上限 512 MiB，超过 30 天未使用的条目会在写入时清理。

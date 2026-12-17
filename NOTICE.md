@@ -24,6 +24,8 @@ Upstream may declare `GPL-3.0-or-later`. This repository keeps `GPL-2.0-only` in
 
 Distributable contents are limited to `skills/`, `LICENSE`, and `NOTICE.md`. Repository validators under `tools/` and tests under `tests/` are development-only and are not part of the npm package file set.
 
+The separately built SQL comparison executable and its source under `skills/ae-backend/assets/lint/sql-compare/` use Apache-2.0 terms. That directory includes its license and upstream notice for the separately obtained `sqlparser-rs` library. The optional executable exchanges SQL samples and structural summaries with the skill through standard input and output.
+
 ## Development and evaluation references
 
 The following snapshots identify the material consulted, not runtime dependencies or required project versions. The guides and synthetic exercises here are independently written. No upstream instructions, examples, binaries or test suites are redistributed. License labels describe the referenced snapshot or file only.

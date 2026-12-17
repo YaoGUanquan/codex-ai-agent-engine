@@ -71,3 +71,40 @@ dotnet_diagnostic.CA1851.severity = error
 ## 人工审查
 
 循环内查库、重复扫描、集合选择与 SQL 交付按[数据与规模](data-and-scale.md)核对。目标项目有数据访问 Lint 时复用它。Java 数据访问、MyBatis Mapper 和 SQL 的缺项可用[专项检查](data-access-lint.md)离线补跑。普通结构检查继续使用本页入口。
+
+## 设计检查
+
+改动涉及数据访问、并发、资源、异步状态或组件生命周期时，先按文件核对生效规则、关闭项和排除项，自动补跑确认缺少的专项。无关改动跳过。结构检查和项目原生命令仍须单独执行。改前已有未提交变更或无 Git 时，先用 `--save-baseline <文件>` 保存，改后用 `--baseline <文件>` 比较。干净仓库用 `--base <改前提交>`。基线模式互斥，范围、配置和引擎须相同。无基线默认只报告，`--full` 严格检查全部明确违规。
+
+```sh
+node "<技能目录>/scripts/lint.mjs" python --design --base HEAD --json src
+node "<技能目录>/scripts/lint.mjs" rust --design --only ASYNC002 --full src
+```
+
+语言参数为 `python`、`go`、`rust`、`c`、`cpp`、`csharp`，专项输入为源文件或目录。首次使用 npm 按锁文件准备 Tree-sitter WASM 语法树。按项目原生规则及抑制范围分组调用，已覆盖或关闭的编号用 `--skip` 去掉。专项只读源码，不能代替实际编译、类型推导和原生工具验证。
+
+| 编号 | 按编号顺序检查 |
+| --- | --- |
+| PERF001–006 | 逐项数据库调用、逐项远程调用、物化后分页、嵌套匹配、无界并发、重复计算 |
+| ASYNC001–003 | 异步阻塞、同步锁跨等待、取消和回收 |
+| RES001 | 句柄、内存或数据库资源的生命周期 |
+| TX001–002 | 事务内远程调用、批写失败处理 |
+| ARCH001、ARCH003 | 组合风险、不同模块相同数据组装路径 |
+
+Python 用 Ruff `ASYNC210` 对照阻塞请求，Go 用 `go vet -lostcancel` 和 `sqlclosecheck`，Rust 用 Clippy `await_holding_lock`。对照显式释放和作用域结束，区分同步锁和异步锁。C/C++ 使用编译数据库核验 `clang-analyzer-unix.Malloc` 与 `bugprone-dangling-handle`。C# 在实际构建中确认 `CA1851` 生效。静态提示仅覆盖对应语言可识别的常用调用形式，需复核包装方法、别名、所有权转移、并发上限和事务上下文。Java 和 SQL 另用[数据访问检查](data-access-lint.md)。
+
+`--only` 和 `--skip` 接受逗号分隔的规则编号。可用 `--config <JSON文件>` 提供 `{"disabled":[]}`。`--exclude` 和 `--context` 可重复，后者只用于辅助分析。`--report-dir <目录>` 导出 `report.md` 与 `findings.csv`。`--json` 返回诊断、复核优先级、证据、`coverage` 与 `resolved`。退出码 0 表示没有阻断项或仅报告，1 表示明确违规，2 表示未能完成检查。出现覆盖缺口时说明具体范围，缺失必需证据时按[交付检查](delivery-gate.md)登记受阻。仅在用户要求反复验收时使用[三轮模板](engineering-loops.md)。
+
+## 可选 Rust 增量引擎
+
+从已安装的技能目录构建一次，随后在设计检查命令中选择 `--engine rust`。增量引擎需要 Rust 1.85 或更高版本。构建使用 `Cargo.lock`，产物保存在用户缓存目录，升级改动引擎源码后重新执行构建命令。
+
+```sh
+node "<技能目录>/scripts/lint-engine.mjs" build incremental
+```
+
+`--engine auto` 和 `--engine node` 使用随技能提供的 Node.js 实现。大型样本基准未达到自动切换的性能目标。显式选择 Rust 时，构建缺失或引擎运行失败会返回退出码 2。
+
+Rust 负责 Git 读取、诊断比较、文件内容指纹和结果缓存。普通静态检查继续调用原工具。`--no-cache` 可检验无结果缓存的行为。`--cache-stats` 在标准错误输出 JSON，报告命中、失效、本次重新分析的文件数和耗时。报告和退出码沿用原有约定。
+
+独立设计规则可以按文件复用结果，跨文件规则仍用整个作用域重新计算。Java 数据访问按完整输入集合缓存。前端 `--project` 和后端 SQL 解析器对照模式每次重新分析。结果缓存位于用户 `.cache/design-lint/results-v1`，按项目和版本隔离，保存诊断及摘要，容量上限 512 MiB，超过 30 天未使用的条目会在写入时清理。

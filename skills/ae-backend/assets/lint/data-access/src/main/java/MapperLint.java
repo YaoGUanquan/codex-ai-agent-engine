@@ -23,6 +23,8 @@ final class MapperLint {
     private final List<Element> statements = new ArrayList<>();
     private final DataLint lint;
     final SqlDataLint sql;
+    final Set<String> pages = new HashSet<>();
+    private final int limit = Integer.getInteger("samples", 32);
 
     MapperLint(DataLint lint) {
         this.lint = lint;
@@ -127,6 +129,10 @@ final class MapperLint {
         final Set<String> dependencies = new LinkedHashSet<>();
         final Set<Element> path = new HashSet<>();
         final Map<Element, String> multipleWrites = new java.util.LinkedHashMap<>();
+        final Map<String, String> bindings = new HashMap<>();
+        final Set<String> branches = new LinkedHashSet<>();
+        final Set<String> included = new LinkedHashSet<>();
+        String focus;
         boolean dynamic;
         boolean uncovered;
         int visited;
@@ -147,9 +153,10 @@ final class MapperLint {
                 case "include":
                     String reference = element.value("refid");
                     String key = reference.contains(".") ? reference : element.namespace + "." + reference;
+                    included.add(key);
                     Element fragment = fragments.get(key);
                     if (fragment != null && !ambiguous.contains(key) && element.parts.stream().noneMatch(Element.class::isInstance))
-                        return render(fragment, minimal, write);
+                        return include(fragment, minimal, write);
                     uncovered = true;
                     return "";
                 case "foreach":
@@ -160,10 +167,16 @@ final class MapperLint {
                             multipleWrites.putIfAbsent(element, DataLint.digest(content.replaceAll("\\s+", " ")));
                     }
                     return minimal ? "" : element.value("open") + body(element, false, write) + element.value("close");
+                case "bind":
+                    String literal = element.value("value").strip();
+                    if (literal.matches("true|false|null") && !bindings.containsKey(element.value("name")))
+                        bindings.put(element.value("name"), literal);
+                    else { bindings.remove(element.value("name")); uncovered = true; }
+                    return "";
                 case "if":
                 case "when":
                     dynamic = true;
-                    return minimal ? "" : body(element, false, write);
+                    return enabled(element, minimal) ? body(element, false, write) : "";
                 case "choose":
                     dynamic = true;
                     return choice(element, minimal, write);
@@ -194,13 +207,36 @@ final class MapperLint {
             return text.toString();
         }
 
-        String choice(Element element, boolean minimal, boolean write) {
-            String chosen = minimal ? "otherwise" : "when";
-            for (Object part : element.parts) {
-                if (part instanceof Element && ((Element) part).name.equals(chosen))
-                    return body((Element) part, minimal, write);
+        String include(Element fragment, boolean minimal, boolean write) {
+            String text = render(fragment, minimal, write);
+            if (text.matches("(?is).*\\b(?:join|select|group by|regexp|rlike|over)\\b.*")) {
+                var site = new DataLint.Site(fragment.file, fragment.line, fragment.identifier());
+                lint.emit("internal", "FRAGMENT", site, "", "", List.of());
             }
-            return minimal ? "" : choice(element, true, write);
+            return text;
+        }
+
+        boolean enabled(Element element, boolean minimal) {
+            String test = element.value("test").replaceAll("\\s+", "");
+            boolean inverse = test.startsWith("!") || test.endsWith("==false") || test.endsWith("!=null");
+            String key = test.replaceFirst("^!", "").replaceFirst("(?:==false|==true|[!=]=null)$", "");
+            String value = bindings.getOrDefault(key, key);
+            if (value.matches("true|false|null")) return inverse != (test.endsWith("null") ? value.equals("null") : value.equals("true"));
+            String id = (test.endsWith("null") ? "null:" : "bool:") + key;
+            branches.add(id);
+            return inverse != (focus == null ? !minimal : focus.equals(id));
+        }
+
+        String choice(Element element, boolean minimal, boolean write) {
+            Element fallback = null;
+            Element selected = null;
+            for (Object part : element.parts) if (part instanceof Element) {
+                Element child = (Element)part;
+                if (child.name.equals("otherwise")) fallback = child;
+                if (child.name.equals("when") && enabled(child, minimal) && selected == null) selected = child;
+            }
+            if (selected == null) selected = fallback;
+            return selected == null ? "" : body(selected, minimal, write);
         }
     }
 
@@ -228,19 +264,31 @@ final class MapperLint {
     private void inspect(Element element) {
         var site = new DataLint.Site(element.file, element.line, element.identifier());
         var expansion = new Expansion();
-        String typical = expansion.render(element, false, WRITES.contains(element.name));
-        String minimal = expansion.render(element, true, WRITES.contains(element.name));
+        Set<String> samples = new LinkedHashSet<>();
+        List<String> cases = new ArrayList<>();
+        cases.add(null);
+        cases.add(null);
+        for (int i = 0; i < cases.size() && i < limit; i++) {
+            expansion.bindings.clear();
+            expansion.focus = cases.get(i);
+            expansion.visited = 0;
+            String text = expansion.render(element, i == 1, WRITES.contains(element.name));
+            samples.add(text.strip().replaceAll("[ \t]+", " "));
+            for (String branch : expansion.branches) if (!cases.contains(branch)) cases.add(branch);
+            if (expansion.branches.isEmpty() && !expansion.dynamic) break;
+        }
         List<DataLint.Site> related = callers.getOrDefault(element.identifier(), List.of());
         related.forEach(call -> expansion.dependencies.add(call.file));
         List<String> deps = List.copyOf(expansion.dependencies);
-        if (expansion.uncovered) {
-            sql.gap(site, "Dynamic element or include is outside the supplied scope. Check the final SQL.", deps);
-            return;
-        }
+        if (expansion.uncovered || cases.size() > limit && expansion.dynamic)
+            sql.gap(site, "Some branches or includes could not be expanded. Check the final SQL.", deps);
+        lint.emit("internal", "MAPPER", site, "", String.join("\0", expansion.included), deps,
+                (pages.contains(site.member) ? "page" : "") + "|" + String.join(",", expansion.branches));
         expansion.multipleWrites.forEach((loop, shape) ->
                 lint.emit("error", "WRITE004", new DataLint.Site(loop.file, loop.line, site.member),
                         site.file + ":" + shape, "MyBatis foreach emits independent writes separated by semicolons.", deps));
-        sql.inspect(site, typical, expansion.dynamic, false, deps);
-        if (!minimal.equals(typical)) sql.inspect(site, minimal, true, SqlDataLint.predicateChanges(typical, minimal), deps);
+        String typical = samples.iterator().next();
+        for (String sample : samples) sql.inspect(site, sample, expansion.dynamic || expansion.uncovered,
+                SqlDataLint.predicateChanges(typical, sample), deps);
     }
 }
