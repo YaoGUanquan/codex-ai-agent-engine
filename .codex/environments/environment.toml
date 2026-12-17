@@ -1,0 +1,28 @@
+version = 1
+name = "codex-ai-agent-engine"
+
+[setup]
+script = "npm ci --include=dev --engine-strict --ignore-scripts --prefer-offline --no-audit --no-fund"
+
+[cleanup]
+script = ""
+
+[[actions]]
+name = "项目检查"
+icon = "tool"
+command = "npm run check"
+
+[[actions]]
+name = "单元测试"
+icon = "test"
+command = "npm test"
+
+[[actions]]
+name = "冒烟测试"
+icon = "test"
+command = "npm run check:smoke"
+
+[[actions]]
+name = "完整检查"
+icon = "run"
+command = "npm run check:all"
